@@ -154,7 +154,7 @@ const labels=[['Altitude','ऊँचाई','उंची'],['Velocity','गत�
 const units=['m','m/s','°C','hPa','%','m/s²','°/s','°'];const plot = j => 'var(--plot-'+j+')';
 let lang=0,mode='offline',statusKey='offline',noticeKey='',generation=0,timer,controller,history=[],rows=[],recording=false,last=null,fresh=0,simStart=0,peak=0;
 const tr=k=>dict[k]?.[lang]??k;
-function displayStatus(k){statusKey=k;if($('status').textContent!==tr(k))$('status').textContent=tr(k);$('status').className=['cloudLive','live'].includes(k)?'live':k==='simulation'?'sim':'';}
+function displayStatus(k){statusKey=k;modelStatus();if($('status').textContent!==tr(k))$('status').textContent=tr(k);$('status').className=['cloudLive','live'].includes(k)?'live':k==='simulation'?'sim':'';}
 function notice(k=''){noticeKey=k;$('notice').textContent=k?tr(k):'';}
 const symbols = {
   overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -214,18 +214,34 @@ function instruments(r={}){
   }).join('');
 
 }
-let expanded=false;
-function setView(next){
-  expanded=next;
-  $('craftToggle').setAttribute('aria-pressed',String(next));
-  $('switchView').dataset.t=next?'earthView':'orientation';
-  $('switchView').textContent=tr($('switchView').dataset.t);
+// Keep angles continuous when a sensor crosses the ±180° boundary.
+let pose = null;
+function modelStatus(){
+  const missing = last && (last.mpu_status===false ||
+    ![last.roll,last.pitch,last.yaw].every(Number.isFinite));
+  const source = missing && ['live','cloudLive'].includes(statusKey)
+    ? tr('noAttitude') : tr(statusKey);
+  $('modelSource').textContent=source;
+  $('modelSource').dataset.state=statusKey;
+  $('modelConnect').hidden=mode==='firebase' && statusKey!=='offline';
 }
-$('craftToggle').onclick=$('switchView').onclick=()=>setView(!expanded);
+function attitude(r) {
+  const angles = [r.roll,r.pitch,r.yaw];
+  if (r.mpu_status===false || !angles.every(Number.isFinite)) return;
+  pose=angles.map((a,i)=>{
+    if(!pose) return a;
+    const delta=a-pose[i];
+    return pose[i]+delta-360*Math.round(delta/360);
+  });
+  const [roll,pitch,yaw]=pose;
+  // View looks down the roll axis. The camera stays separate from IMU rotation.
+  $('cube').style.transform='rotateY('+yaw+'deg) rotateX('+pitch+'deg) rotateZ('+roll+'deg)';
+  $('world').style.transform='rotate('+(-roll)+'deg) translateY('+Math.max(-90,Math.min(90,r.pitch))+'px)';
+}
+$('modelConnect').onclick=()=>$('cloudButton').click();
 Object.assign(dict,{
   missionData:['Flight telemetry','उड़ान डेटा','उड्डाण डेटा'],
-  concept:['Illustration · No GPS','चित्र • GPS नहीं','चित्र • GPS नाही'],
-  earthView:['Earth view','पृथ्वी दृश्य','पृथ्वी दृश्य'],
+  noAttitude:['IMU data unavailable','IMU डेटा उपलब्ध नहीं','IMU डेटा उपलब्ध नाही'],
   gauges:['Attitude & humidity','अभिविन्यास और आर्द्रता','अभिमुखता व आर्द्रता'],
   roll:['Roll','रोल','रोल'],pitch:['Pitch','पिच','पिच'],yaw:['Yaw','यॉ','यॉ'],
   designCredit:['Designed by','डिज़ाइन टीम','डिझाइन टीम'],
@@ -236,10 +252,10 @@ $('mission').innerHTML=listMetrics(missionKeys);
 $('details').innerHTML=metrics.filter(m=>!highlights.includes(m[0])&&!missionKeys.includes(m[0])).map(metricMarkup).join('');
 instruments(last || {});
 const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button aria-label="${labels[i][lang]} · ${tr('zoom')} +" data-z="${i}">${tr('zoom')} +</button><button aria-label="${labels[i][lang]} · ${tr('zoom')} −" data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${labels[i][lang]} · ${tr('timeLabel')}"><button aria-label="${labels[i][lang]} · ${tr('full')}" data-full="${i}">${tr('full')}</button></div><canvas aria-label="${labels[i][lang]} (${units[i]})" id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${plot(j)}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw();feedback(labels[i][lang]+' · '+views[i].zoom+'×')}}});}
-function show(r){for(const [k] of metrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);if([r.roll,r.pitch,r.yaw].every(Number.isFinite)){$('cube').style.transform=`rotateZ(${r.roll}deg) rotateX(${r.pitch}deg) rotateY(${r.yaw}deg)`;$('world').style.transform=`rotate(${-r.roll}deg) translateY(${Math.max(-90,Math.min(90,r.pitch))}px)`;}}
+function show(r){for(const [k] of metrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);attitude(r);}
 function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='12px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=getComputedStyle(c).getPropertyValue("--plot-"+j).trim();ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
 function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();}
-function reset(next){generation++;clearTimeout(timer);controller?.abort();mode=next;activeWarnings=[];renderLogs();history=[];last=null;fresh=0;build();$('cube').style.transform='';$('world').style.transform='';notice();return generation;}
+function reset(next){pose=null;generation++;clearTimeout(timer);controller?.abort();mode=next;activeWarnings=[];renderLogs();history=[];last=null;fresh=0;build();$('cube').style.transform='';$('world').style.transform='';notice();return generation;}
 async function poll(g,url){controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),3000);try{const res=await fetch(url,{cache:'no-store',signal:controller.signal});if(!res.ok)throw Error();const r=await res.json();if(g!==generation)return;if(!Number.isFinite(r.packet)||!Number.isFinite(r.mission_time))throw Error();accept(r);displayStatus(Date.now()-fresh<3500?'live':'stale');notice();}catch(e){if(g===generation){displayStatus('offline');notice('error');}}finally{clearTimeout(timeout);if(g===generation&&(statusKey!=='offline'||$('retry').checked))timer=setTimeout(()=>poll(g,url),1000);}}
 $('connect').onclick=()=>{let u;try{u=new URL($('endpoint').value);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{notice('invalid');return}const g=reset('live');displayStatus('connecting');if(location.protocol==='https:'&&u.protocol==='http:'){displayStatus('offline');notice('mixed');return}poll(g,u.href);};
 $('disconnect').onclick=()=>{reset('offline');displayStatus('offline');feedback(tr('offline'));};
