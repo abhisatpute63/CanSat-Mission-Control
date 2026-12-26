@@ -227,7 +227,20 @@ $('sim').onclick=()=>{profile={height:+$('height').value,speed:+$('speed').value
 $('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))],esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='CanSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('lang').onchange=()=>{lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
 
-for(let i=0;i<20;i++){const e=document.createElement('div');e.className='side';e.style.setProperty('--shade',(.44+.62*Math.max(0,Math.cos((i*18+39)*Math.PI/180))).toFixed(2));e.style.transform=`rotateY(${i*18}deg) translateZ(49px)`;$('cube').append(e)}for(const sign of [-1,1]){const e=document.createElement('div');e.className='cap';e.style.transform=`rotateX(90deg) translateZ(${sign*70}px)`;$('cube').append(e)}$('theme').onclick=()=>{const light=document.documentElement.classList.toggle('light');feedback(tr(light?'lightMode':'darkMode'));draw()};document.addEventListener('fullscreenchange',draw);
+// Six equal square faces. The parent still receives the telemetry rotation.
+const faces = [
+  ['front','Y',0], ['right','Y',90], ['back','Y',180], ['left','Y',-90],
+  ['top','X',90], ['bottom','X',-90]
+];
+for (const [name,axis,degrees] of faces) {
+  const face=document.createElement('div');
+  face.className='satFace '+name;
+  face.style.transform='rotate'+axis+'('+degrees+'deg) translateZ(var(--half))';
+  face.innerHTML='<div class="cells"></div><div class="rail"></div>'+
+    (axis==='X'?'<div class="hatch"></div>':'<span class="idPlate">CS-01</span>');
+  $('cube').append(face);
+}
+$('theme').onclick=()=>{const light=document.documentElement.classList.toggle('light');feedback(tr(light?'lightMode':'darkMode'));draw()};document.addEventListener('fullscreenchange',draw);
 
 Object.assign(dict,{
   skip:['Skip to content','सामग्री पर जाएँ','मुख्य भागाकडे जा'],
