@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CanSat | Mission Control V7.1</title>
-<link rel="stylesheet" href="style.css?v=71">
+<title>CanSat | Mission Control V7.2</title>
+<link rel="stylesheet" href="style.css?v=72">
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">
 </a>
 <div id="feedback" role="status" aria-atomic="true"></div>
 <aside>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>CANSAT <small>MISSION SYSTEM / 07.1</small>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>CANSAT <small>MISSION SYSTEM / 07.2</small>
 </div>
 <nav id="nav">
 </nav>
@@ -53,9 +53,17 @@
 </div>
 <section class="modelPanel" aria-labelledby="modelTitle">
   <h2 id="modelTitle"><span>CS-01</span> / <span data-t="orientation"></span></h2>
-  <div class="modelStage" aria-hidden="true">
+  <div class="modelStage" id="stage" role="group" tabindex="0" aria-labelledby="modelTitle" aria-describedby="orbitHelp">
     <div class="orbitDial"></div>
-    <div class="scene"><div class="camera"><div class="cube" id="cube"></div></div></div>
+    <div class="scene"><div class="camera" id="camera" aria-hidden="true"><div class="cube" id="cube"></div></div></div>
+  </div>
+  <div class="viewBar">
+    <span id="orbitHelp" data-t="orbitHelp"></span>
+    <button id="far"><span aria-hidden="true">−</span><span class="zoomLabel" data-t="farther"></span></button>
+    <output id="zoomValue">100%</output>
+    <button id="near"><span aria-hidden="true">+</span><span class="zoomLabel" data-t="closer"></span></button>
+    <button id="guides" data-t="guides" aria-pressed="true"></button>
+    <button id="homeCamera" data-t="homeView"></button>
   </div>
   <div class="modelFoot">
     <span id="modelSource"></span>
@@ -185,7 +193,7 @@
 <span data-t="footer"></span>
 </footer>
 </main>
-<script src="app.js?v=71">
+<script src="app.js?v=72">
 </script>
 </body>
 </html>

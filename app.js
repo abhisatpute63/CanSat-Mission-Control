@@ -277,6 +277,108 @@ for (const [name,axis,degrees] of faces) {
     (axis==='X'?'<span class="hatch"></span>':'<span class="idPlate">CS-01</span>');
   $('cube').append(face);
 }
+// Instrument details share the same local coordinate system as the six panels.
+function part(parent, name, transform) {
+  const node=document.createElement('span');
+  node.className=name;
+  node.style.transform=transform;
+  parent.append(node);
+  return node;
+}
+const body3D=$('cube');
+const deck=part(body3D,'deck','rotateX(90deg) translateZ(var(--half))');
+function cylinder(parent, diameter, depth, extra, steps=20){
+  const barrel=part(parent,'barrel '+extra,'');
+  barrel.style.setProperty('--diameter',diameter+'cqi');
+  barrel.style.setProperty('--depth',depth+'cqi');
+  const width=diameter*Math.tan(Math.PI/steps)+.08;
+  for(let i=0;i<steps;i++){
+    const edge=part(barrel,'edge','rotateZ('+i*360/steps+'deg) translateY('+(-diameter/2)+'cqi) translateZ('+depth/2+'cqi) rotateX(90deg)');
+    edge.style.width=width+'cqi';
+    edge.style.filter='brightness('+(.74+.42*Math.cos((i*360/steps+45)*Math.PI/180))+')';
+  }
+  part(barrel,'lid','translateZ(var(--depth))');
+  return barrel;
+}
+cylinder(deck,16,3.3,'mount',32);
+const lens=cylinder(deck,12,3.5,'optic',28);
+lens.style.transform='translateZ(3.3cqi)';
+for(const sign of [-1,1]){
+  const stem=cylinder(deck,1.05,10,'antenna',8);
+  stem.style.transform='translate3d('+sign*13+'cqi,-13cqi,0) rotateY('+sign*16+'deg)';
+  const base=cylinder(deck,3.5,2.2,'socket',12);
+  base.style.transform='translate3d('+sign*13+'cqi,-13cqi,0)';
+  const tip=cylinder(stem,1.45,1.8,'tip',8);
+  tip.style.transform='translateZ(10cqi)';
+}
+for(const [axis,orientation] of [['X','rotateY(90deg)'],['Y','rotateX(-90deg)'],['Z','rotateZ(0deg)']]){
+  const hoop=part(body3D,'hoop hoop'+axis,orientation);
+  part(hoop,'guideDot','');
+}
+Object.assign(dict,{
+  orbitHelp:['Drag or use arrow keys to rotate the view','दृश्य घुमाने के लिए खींचें या तीर कुंजियाँ दबाएँ','दृश्य फिरवण्यासाठी ड्रॅग करा किंवा बाण कळा वापरा'],
+  guides:['Guides','गाइड','मार्गदर्शक'],
+  homeView:['Reset view','दृश्य रीसेट करें','दृश्य रीसेट करा'],
+  closer:['Zoom in','ज़ूम इन','जवळ आणा'],
+  farther:['Zoom out','ज़ूम आउट','दूर करा']
+});
+const stage=$('stage'), camera=$('camera');
+let azimuth=-32, elevation=-21, magnification=100, pointer=null, guides=true;
+function updateCamera(){
+  elevation=Math.min(89,Math.max(-89,elevation));
+  magnification=Math.min(130,Math.max(65,magnification));
+  const factor=magnification/100;
+  camera.style.transform='scale3d('+[factor,factor,factor].join(',')+') rotateX('+elevation+'deg) rotateY('+azimuth+'deg)';
+  $('zoomValue').textContent=magnification+'%';
+  $('near').disabled=magnification===130;
+  $('far').disabled=magnification===65;
+}
+function homeCamera(){
+  azimuth=-32;elevation=-21;magnification=100;
+  updateCamera();
+}
+$('homeCamera').onclick=homeCamera;
+$('near').onclick=()=>{magnification+=10;updateCamera()};
+$('far').onclick=()=>{magnification-=10;updateCamera()};
+$('guides').onclick=()=>{
+  guides=!guides;
+  $('guides').setAttribute('aria-pressed',String(guides));
+  stage.classList.toggle('noGuides',!guides);
+};
+stage.onpointerdown=e=>{
+  if(e.button!==0||pointer)return;
+  stage.setPointerCapture(e.pointerId);
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY,azimuth,elevation};
+  stage.classList.add('grabbing');
+};
+stage.onpointermove=e=>{
+  if(pointer?.id!==e.pointerId)return;
+  azimuth=pointer.azimuth+(e.clientX-pointer.x)*.55;
+  elevation=pointer.elevation-(e.clientY-pointer.y)*.55;
+  updateCamera();
+};
+stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>{
+  if(pointer?.id===e.pointerId){pointer=null;stage.classList.remove('grabbing')}
+};
+stage.ondblclick=homeCamera;
+stage.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  const step=e.shiftKey?20:5;
+  switch(e.key){
+    case 'ArrowLeft':azimuth-=step;break;
+    case 'ArrowRight':azimuth+=step;break;
+    case 'ArrowUp':elevation+=step;break;
+    case 'ArrowDown':elevation-=step;break;
+    case '+':case '=':magnification+=10;break;
+    case '-':magnification-=10;break;
+    case 'Home':homeCamera();break;
+    default:return;
+  }
+  e.preventDefault();
+  updateCamera();
+};
+updateCamera();
+
 $('theme').onclick=()=>{const light=document.documentElement.classList.toggle('light');feedback(tr(light?'lightMode':'darkMode'));draw()};document.addEventListener('fullscreenchange',draw);
 
 Object.assign(dict,{

@@ -500,3 +500,34 @@ aside{flex-direction:row}
  .modelPanel{grid-column:1/-1;grid-row:1;min-height:0;padding:10px 0}
  .modelStage{width:min(100%,420px)}
 }
+
+/* Inspection camera and model-local 3D hardware */
+.modelPanel{grid-template-rows:auto minmax(0,1fr) auto auto}
+.modelStage{cursor:grab;touch-action:none;user-select:none;outline-offset:-4px;border-radius:50%;overflow:clip}
+.modelStage.grabbing{cursor:grabbing}
+.modelStage .scene{pointer-events:none}
+.modelStage .cube{--half:18cqi}
+.camera{transition:transform .18s ease-out}
+.grabbing .camera{transition:none}
+.deck,.barrel{position:absolute;inset:0;display:grid;place-items:center;transform-style:preserve-3d}
+.barrel,.edge,.lid{position:absolute}
+.barrel{inset:auto;top:50%;left:50%;margin:calc(var(--diameter) / -2) 0 0 calc(var(--diameter) / -2);width:var(--diameter);height:var(--diameter)}
+.edge{top:50%;left:50%;translate:-50% -50%;height:var(--depth);background:linear-gradient(#7d90a8,#cad9e5 15%,#647589 40%,#c3d1dc 75%,#425574)}
+.lid{inset:0;border-radius:50%;background:radial-gradient(#253245 45%,#7c94aa 49%,#d7e4ee 55%,#708ca8 65%,#243548)}
+.optic .edge{background:linear-gradient(#111d29,#455368 14%,#0a1220 20% 76%,#ecb553 78% 88%,#0d1724 90%)}
+.optic .lid{background:radial-gradient(circle at 38% 29%,#c0faff,transparent 13%),radial-gradient(circle,#021127 10%,#144677 29%,#06182c 46%,#48839f 50%,#020910 55% 62%,#5c7285 64%,#101b27 70%)}
+.antenna .edge{background:linear-gradient(#c9d6df,#738ea1)}
+.tip .edge,.tip .lid{background:#f4b859}
+.hoop{position:absolute;inset:-58%;border:1px solid var(--guide);border-radius:50%;pointer-events:none}
+.hoopX{--guide:#ffb855b8}.hoopY{--guide:#4fe8ffb8}.hoopZ{--guide:#b0a3ffaf}
+.guideDot{position:absolute;left:50%;top:0;translate:-50% -50%;width:1.25cqi;aspect-ratio:1;border-radius:50%;background:var(--guide);box-shadow:0 0 1.5cqi var(--guide)}
+.hoopY .guideDot{top:50%;left:100%}.hoopZ .guideDot{top:100%}
+.noGuides .hoop,.noGuides .orbitDial{display:none}
+.viewBar{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding-inline:4px}
+.viewBar button{min-height:34px;min-width:34px;border-radius:5px;border-color:var(--rule);padding:5px 9px;font-size:12px}
+.viewBar #near,.viewBar #far{font:18px var(--mono)}
+#zoomValue{min-width:44px;text-align:center;font:12px var(--mono);color:var(--text)}
+#guides[aria-pressed=true]{color:var(--accent);background:var(--tint)}
+#orbitHelp{width:100%;text-align:center;font-size:12px;color:var(--muted);padding-bottom:4px}
+.viewBar .zoomLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:650px){.viewBar button{min-height:40px}.modelStage{width:min(100%,365px)}}
