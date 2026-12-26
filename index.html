@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CanSat | Mission Control V6.1.1</title>
-<link rel="stylesheet" href="style.css?v=611b">
+<title>CanSat | Mission Control V6.2</title>
+<link rel="stylesheet" href="style.css?v=62">
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">
 </a>
 <div id="feedback" role="status" aria-atomic="true"></div>
 <aside>
-<div class="brand">◈ CANSAT <small>MISSION SYSTEM / 06.1.1</small>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>CANSAT <small>MISSION SYSTEM / 06.2</small>
 </div>
 <nav id="nav">
 </nav>
-<div class="asidefoot">CS-01 / ESP32<br>
+<div class="asidefoot"><div class="device"><i></i>CS-01 <b>ESP32</b></div>
 <small data-t="footer">
 </small>
 </div>
@@ -23,11 +23,11 @@
 <main id="main" tabindex="-1">
 <header>
 <div>
-<small class="eyebrow">CANSAT / TELEMETRY OPERATIONS</small>
+<small class="eyebrow">CS-01 &nbsp; / &nbsp; <span data-t="title"></span></small>
 <h1 id="pageTitle">
 </h1>
 </div>
-<div class="tools">
+<div class="tools"><time id="utc"></time>
 <select id="lang" aria-label="Language">
 <option value="en">English</option>
 <option value="hi">हिंदी</option>
@@ -54,34 +54,32 @@
 </div>
 <section id="overview" class="page">
 <div class="visuals">
-<article>
+<article class="orbital"><canvas id="sky" aria-hidden="true"></canvas><span class="craftID">CS-01</span>
 <h2 data-t="orientation">
 </h2>
-<div class="scene">
+<div class="scene"><div class="reticle"></div>
 <div id="cube" class="cube">
 </div>
 </div>
 <p id="angles">—</p>
 </article>
-<article>
+<article class="attitude">
 <h2 data-t="horizon">
 </h2>
-<div class="horizon">
+<div class="horizon"><div class="pitchscale"></div>
 <div id="world">
 </div>
-<div class="cross">—✚—</div>
+<div class="cross"></div>
 </div>
 </article>
-<article>
+<article class="systems">
 <h2 data-t="health">
 </h2>
 <div id="health">—</div>
-<h2 data-t="alerts">
-</h2>
 <div id="alertbox" role="status">—</div>
 </article>
 </div>
-<div id="overviewCharts" class="charts">
+<div class="details" id="details"></div><div id="overviewCharts" class="charts">
 </div>
 </section>
 <section id="atmosphere" class="page" hidden>
@@ -185,7 +183,7 @@
 <footer data-t="footer">
 </footer>
 </main>
-<script src="app.js?v=61">
+<script src="app.js?v=62">
 </script>
 </body>
 </html>
