@@ -102,8 +102,9 @@ nav { padding:6px;margin-inline:-6px }
 .skip:focus { top:8px }
 #status.sim { color:var(--sim) }
 #status::before { content:'';display:inline-block;background:currentColor;border-radius:50%;width:9px;height:9px;margin-right:9px }
-#feedback:not(:empty) { position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;pointer-events:none;
-  color:var(--text);background:var(--panel);border:1px solid var(--accent);box-shadow:0 8px 30px #0004;
+/* The live region must stay outside the grid, including between messages. */
+#feedback { position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;pointer-events:none; }
+#feedback:not(:empty) { color:var(--text);background:var(--panel);border:1px solid var(--accent);box-shadow:0 8px 30px #0004;
   padding:var(--space) 18px;border-radius:var(--radius);font-weight:600;max-width:90vw }
 .metric span,.legend { font-size:13px }
 .logbar {display:flex;align-items:center;flex-wrap:wrap;margin-bottom:var(--space)}
@@ -121,4 +122,9 @@ tbody tr:hover { background:var(--tint) }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { transition:none!important;animation:none!important;scroll-behavior:auto!important }
   button:active:enabled { transform:none }
+}
+
+@media (min-width:761px) {
+  body > aside { grid-area:1 / 1; min-width:0 }
+  body > main { grid-area:1 / 2 }
 }
