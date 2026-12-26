@@ -209,6 +209,7 @@ function instruments(r={}) {
 
 Object.assign(dict,{
   roll:['Roll','रोल','रोल'],pitch:['Pitch','पिच','पिच'],yaw:['Yaw','यॉ','यॉ'],
+  designCredit:['Designed by','डिज़ाइन टीम','डिझाइन टीम'],
   footer:['Estimated attitude • Local or Firebase','अनुमानित अभिविन्यास • स्थानीय या Firebase','अंदाजित अभिमुखता • स्थानिक किंवा Firebase']
 });
 function build(){ $('metrics').innerHTML=highlights.map(k=>metricMarkup(metrics.find(m=>m[0]===k))).join('');
