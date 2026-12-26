@@ -128,3 +128,6 @@ tbody tr:hover { background:var(--tint) }
   body > aside { grid-area:1 / 1; min-width:0 }
   body > main { grid-area:1 / 2 }
 }
+
+.metric:first-child { container-type:inline-size }
+#m_flight_state { font-size:clamp(14px,13cqi,22px);line-height:1.4;word-break:normal }
