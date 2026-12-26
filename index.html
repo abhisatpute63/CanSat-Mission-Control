@@ -3,33 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CanSat | Mission Control V6.2.2</title>
-<link rel="stylesheet" href="style.css?v=622">
+<title>CanSat | Mission Control V7.0</title>
+<link rel="stylesheet" href="style.css?v=70">
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">
 </a>
 <div id="feedback" role="status" aria-atomic="true"></div>
 <aside>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>CANSAT <small>MISSION SYSTEM / 06.2</small>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>CANSAT <small>MISSION SYSTEM / 07</small>
 </div>
 <nav id="nav">
 </nav>
-<div class="asidefoot"><div class="device"><i></i>CS-01 <b>ESP32</b></div>
-<div class="design-credit">
-  <span class="credit-label" data-t="designCredit">Designed by</span>
-  <strong>Abhijeet Krishnat Satpute</strong>
-  <span class="credit-team"><span aria-hidden="true">+</span> CanSat Team</span>
-</div>
-</div>
-</aside>
-<main id="main" tabindex="-1">
-<header>
-<div>
-<small class="eyebrow">CS-01 &nbsp; / &nbsp; <span data-t="title"></span></small>
-<h1 id="pageTitle">
-</h1>
-</div>
 <div class="tools"><time id="utc"></time>
 <select id="lang" aria-label="Language">
 <option value="en">English</option>
@@ -39,8 +24,9 @@
 <button id="theme" data-t="theme">
 </button>
 </div>
-</header>
-<section class="toolbar">
+</aside>
+<main id="main" tabindex="-1">
+<header class="flightbar"><h1 id="pageTitle"></h1><section class="toolbar">
 <span id="status" role="status">
 </span>
 <button id="cloudButton">Firebase</button>
@@ -51,22 +37,48 @@
 <button id="sim" data-t="sim">
 </button>
 </section>
-<p id="notice" role="status">
-</p>
-<div id="metrics" class="grid">
-</div>
+</header>
+<p id="notice" role="status"></p>
 <section id="overview" class="page">
-<div class="visuals">
-<article class="orbital"><canvas id="sky" aria-hidden="true"></canvas><span class="craftID">CS-01</span>
-<h2 data-t="orientation">
+<div class="console">
+<div class="leftStack">
+<article><h2 data-t="missionData"></h2><div class="readouts" id="mission"></div></article>
+<article><h2 data-t="atmosphere"></h2><div class="readouts" id="metrics"></div></article>
+<article class="systems">
+<h2 data-t="health">
 </h2>
-<div class="scene"><div class="reticle"></div>
-<div id="cube" class="cube" aria-hidden="true">
-</div>
-</div>
-<p id="angles">—</p>
+<div id="health">—</div>
+<div id="alertbox" role="status">—</div>
 </article>
-<article class="attitude">
+</div>
+<div class="planetPanel">
+<div class="planetArt" aria-hidden="true">
+<img class="earth" width="1254" height="1254" src="earth.webp" alt="" fetchpriority="high">
+<svg viewBox="0 0 600 600" fill="none" class="orbits">
+<defs><linearGradient id="beam"><stop stop-color="#ace8ff" stop-opacity=".86"/><stop offset=".48" stop-color="#b1e9ff" stop-opacity=".14"/><stop offset="1" stop-color="#99dfff" stop-opacity=".8"/></linearGradient></defs>
+<g stroke="url(#beam)" stroke-width=".9">
+<ellipse cx="300" cy="300" rx="287" ry="67" transform="rotate(-28 300 300)"/>
+<ellipse cx="300" cy="300" rx="298" ry="92" transform="rotate(12 300 300)"/>
+<ellipse cx="300" cy="300" rx="278" ry="72" transform="rotate(54 300 300)" stroke-dasharray="3 6"/>
+<path d="M103 159Q347 238 477 466M64 242Q278 352 418 512" stroke-opacity=".5"/>
+</g>
+<g class="lights" fill="#ffc680"><circle cx="131" cy="227" r="3"/><circle cx="181" cy="260" r="3.2"/><circle cx="282" cy="400" r="2.6"/><circle cx="98" cy="300" r="3"/></g>
+<g class="glints" fill="#bbfaff"><circle cx="525" cy="181" r="3"/><circle cx="39" cy="287" r="2.7"/><circle cx="490" cy="408" r="3"/></g>
+</svg>
+</div>
+<button type="button" id="craftToggle" aria-pressed="false" aria-label="CS-01">
+<span class="scene"><span id="cube" class="cube" aria-hidden="true"></span></span>
+<span class="craftTag">CS-01 <span aria-hidden="true">⤢</span></span>
+</button>
+<div class="viewControls"><button id="switchView" data-t="orientation"></button><span data-t="concept"></span></div>
+</div>
+<div class="rightStack">
+<article><h2 data-t="motion"></h2><div id="axes"></div></article>
+<article><h2 data-t="gauges"></h2><div id="angles"></div></article>
+</div>
+</div>
+<div class="details" id="details"></div>
+<div class="instruments"><article class="attitude">
 <h2 data-t="horizon">
 </h2>
 <div class="horizon"><div class="pitchscale"></div>
@@ -75,15 +87,7 @@
 <div class="cross"></div>
 </div>
 </article>
-<article class="systems">
-<h2 data-t="health">
-</h2>
-<div id="health">—</div>
-<div id="alertbox" role="status">—</div>
-</article>
-</div>
-<div class="details" id="details"></div><div id="overviewCharts" class="charts">
-</div>
+<div id="overviewCharts" class="charts"></div></div>
 </section>
 <section id="atmosphere" class="page" hidden>
 <div id="atmosCharts" class="charts">
@@ -183,10 +187,15 @@
 </p>
 </article>
 </section>
-<footer data-t="footer">
+<footer><div class="design-credit">
+  <span class="credit-label" data-t="designCredit">Designed by</span>
+  <strong>Abhijeet Krishnat Satpute</strong>
+  <span class="credit-team"><span aria-hidden="true">+</span> CanSat Team</span>
+</div>
+<span data-t="footer"></span>
 </footer>
 </main>
-<script src="app.js?v=622">
+<script src="app.js?v=70">
 </script>
 </body>
 </html>

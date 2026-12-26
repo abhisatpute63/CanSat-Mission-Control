@@ -36,7 +36,7 @@ function navigate(p) {
     if (current) b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   }
-  if (page === 'logs') renderWindow(true);
+  if (page === "logs") renderWindow(true);
   draw();
   if (changed || restoring) window.scrollTo(0, offsets[p] || 0);
 }
@@ -183,37 +183,57 @@ const iconSheet=document.createElement('style');
 iconSheet.textContent=icons.join('\n');
 document.head.append(iconSheet);
 
-const highlights=['altitude','vertical_velocity','temperature','humidity'];
-function metricMarkup([k,u,...names]) {
-  const primary=highlights.includes(k);
+const highlights=['temperature','dht_temperature','humidity','pressure'];
+const missionKeys=['flight_state','mission_time','altitude','vertical_velocity'];
+const listMetrics=keys=>keys.map(k=>metricMarkup(metrics.find(m=>m[0]===k))).join('');
+function metricMarkup([k,u,...names]){
   return '<div class="metric" data-icon="'+k+'"><span>'+names[lang]+'</span>'+
-    '<div class="reading"><strong id="m_'+k+'">—</strong><small>'+u+'</small></div>'+
-    (primary?'<svg aria-hidden="true" viewBox="0 0 100 30"><path id="spark_'+k+'"/></svg>':'')+'</div>';
+    '<div class="reading"><strong id="m_'+k+'">—</strong><small>'+u+'</small></div></div>';
 }
-function instruments(r={}) {
-  const parts=['roll','pitch','yaw'];
-  $('angles').innerHTML=parts.map(k=>'<span>'+tr(k)+'<b>'+(Number.isFinite(r[k])?r[k].toFixed(1)+'°':'—')+'</b></span>').join('');
+function instruments(r={}){
+  const parts=[['roll',180],['pitch',90],['yaw',180],['humidity',100]];
+  $('angles').innerHTML=parts.map(([key,limit])=>{
+    const v=r[key],ok=Number.isFinite(v),pct=ok?Math.min(1,Math.abs(v)/limit):0;
+    const value=ok?v.toFixed(key==='humidity'?0:1)+(key==='humidity'?'%':'°'):'—';
+    const name=key==='humidity'?metrics[4][lang+2]:tr(key);
+    return '<div class="gauge"><b style="--arc:'+pct*300+'deg">'+value+'</b><span>'+name+'</span></div>';
+  }).join('');
+  $('axes').innerHTML=['accel','gyro'].map((kind,i)=>{
+    const limit=i?500:39.23;
+    const unit=i?'°/s':'m/s²';
+    return '<div class="scale"><span>'+labels[5+i][lang]+'</span><small>'+unit+'</small></div>'+
+      ['x','y','z'].map(k=>{
+        const v=r[kind+'_'+k],ok=Number.isFinite(v);
+        const pct=ok?Math.min(100,Math.abs(v)*100/limit):0;
+        return '<div class="axis"><span>'+k.toUpperCase()+'</span><i><em style="width:'+pct+'%"></em></i><b>'+(ok?v.toFixed(2):'—')+'</b></div>';
+      }).join('');
+  }).join('');
   $('health').innerHTML=['bmp','mpu','dht'].map((k,i)=>{
     const ok=r[k+'_status'];
     return '<div><span>'+['BMP280','MPU6500','DHT11'][i]+'</span><b class="'+(ok===true?'online':ok===false?'failed':'')+'">'+(ok===true?tr('ok'):ok===false?tr('bad'):'—')+'</b></div>';
   }).join('');
-  for(const k of highlights){
-    const samples=history.slice(-36).map(v=>v[k]);
-    const valid=samples.filter(Number.isFinite);
-    const lo=Math.min(...valid),span=Math.max(.01,Math.max(...valid)-lo);
-    const points=samples.map((v,i)=>Number.isFinite(v)?
-      ((i&&Number.isFinite(samples[i-1]))?'L':'M')+(i*98/Math.max(1,samples.length-1)+1).toFixed(1)+' '+(27-24*(v-lo)/span).toFixed(1):'').join(' ');
-    $('spark_'+k).setAttribute('d',points);
-  }
-}
 
+}
+let expanded=false;
+function setView(next){
+  expanded=next;
+  $('craftToggle').setAttribute('aria-pressed',String(next));
+  $('switchView').dataset.t=next?'earthView':'orientation';
+  $('switchView').textContent=tr($('switchView').dataset.t);
+}
+$('craftToggle').onclick=$('switchView').onclick=()=>setView(!expanded);
 Object.assign(dict,{
+  missionData:['Flight telemetry','उड़ान डेटा','उड्डाण डेटा'],
+  concept:['Illustration · No GPS','चित्र • GPS नहीं','चित्र • GPS नाही'],
+  earthView:['Earth view','पृथ्वी दृश्य','पृथ्वी दृश्य'],
+  gauges:['Attitude & humidity','अभिविन्यास और आर्द्रता','अभिमुखता व आर्द्रता'],
   roll:['Roll','रोल','रोल'],pitch:['Pitch','पिच','पिच'],yaw:['Yaw','यॉ','यॉ'],
   designCredit:['Designed by','डिज़ाइन टीम','डिझाइन टीम'],
   footer:['Estimated attitude • Local or Firebase','अनुमानित अभिविन्यास • स्थानीय या Firebase','अंदाजित अभिमुखता • स्थानिक किंवा Firebase']
 });
-function build(){ $('metrics').innerHTML=highlights.map(k=>metricMarkup(metrics.find(m=>m[0]===k))).join('');
-$('details').innerHTML=metrics.filter(m=>!highlights.includes(m[0])).map(metricMarkup).join('');
+function build(){ $('metrics').innerHTML=listMetrics(highlights);
+$('mission').innerHTML=listMetrics(missionKeys);
+$('details').innerHTML=metrics.filter(m=>!highlights.includes(m[0])&&!missionKeys.includes(m[0])).map(metricMarkup).join('');
 instruments(last || {});
 const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button aria-label="${labels[i][lang]} · ${tr('zoom')} +" data-z="${i}">${tr('zoom')} +</button><button aria-label="${labels[i][lang]} · ${tr('zoom')} −" data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${labels[i][lang]} · ${tr('timeLabel')}"><button aria-label="${labels[i][lang]} · ${tr('full')}" data-full="${i}">${tr('full')}</button></div><canvas aria-label="${labels[i][lang]} (${units[i]})" id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${plot(j)}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw();feedback(labels[i][lang]+' · '+views[i].zoom+'×')}}});}
 function show(r){for(const [k] of metrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);if([r.roll,r.pitch,r.yaw].every(Number.isFinite)){$('cube').style.transform=`rotateZ(${r.roll}deg) rotateX(${r.pitch}deg) rotateY(${r.yaw}deg)`;$('world').style.transform=`rotate(${-r.roll}deg) translateY(${Math.max(-90,Math.min(90,r.pitch))}px)`;}}
@@ -234,11 +254,11 @@ const faces = [
   ['top','X',90], ['bottom','X',-90]
 ];
 for (const [name,axis,degrees] of faces) {
-  const face=document.createElement('div');
+  const face=document.createElement('span');
   face.className='satFace '+name;
   face.style.transform='rotate'+axis+'('+degrees+'deg) translateZ(var(--half))';
-  face.innerHTML='<div class="cells"></div><div class="rail"></div>'+
-    (axis==='X'?'<div class="hatch"></div>':'<span class="idPlate">CS-01</span>');
+  face.innerHTML='<span class="cells"></span><span class="rail"></span>'+
+    (axis==='X'?'<span class="hatch"></span>':'<span class="idPlate">CS-01</span>');
   $('cube').append(face);
 }
 $('theme').onclick=()=>{const light=document.documentElement.classList.toggle('light');feedback(tr(light?'lightMode':'darkMode'));draw()};document.addEventListener('fullscreenchange',draw);
@@ -337,57 +357,6 @@ $('cloudForm').onsubmit=async e=>{
   }
 };
 $('lang').onchange();
-// Decorative, generated orbital backdrop. No mission data is drawn here.
-function orbitScene() {
-  const canvas = $('sky');
-  if (!canvas.getContext) return;
-  const ctx = canvas.getContext('2d');
-  const w=canvas.width=1440,h=canvas.height=850;
-  let seed=4281;
-  const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  ctx.fillStyle='#040b19';ctx.fillRect(0,0,w,h);
-  const nebula=ctx.createRadialGradient(910,480,0,910,480,760);
-  nebula.addColorStop(0,'#12375d'); nebula.addColorStop(1,'#06102200');
-  ctx.fillStyle=nebula;ctx.fillRect(0,0,w,h);
-  for(let i=0;i<1350;i++){
-    const x=random()*w,y=random()*h,r=random()**6*2+.48;
-    ctx.fillStyle='rgba(195,226,255,'+(random()*.72+.1)+')';
-    ctx.fillRect(x,y,r,r);
-    if(r>2.4){ctx.fillRect(x-4,y+1,10,.7);ctx.fillRect(x+1,y-4,.7,10)}
-  }
-  const field=Array.from({length:65536},random);
-  function noise(x,y){
-    const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;
-    const k=(a+257*b)&65535;
-    return (field[k]*(1-u)+field[(k+1)&65535]*u)*(1-v)+
-        (field[(k+257)&65535]*(1-u)+field[(k+258)&65535]*u)*v;
-  }
-  const horizon=x=>448+(x-1290)**2/5600;
-  // Atmospheric scattering and foreshortened cloud layers.
-  const pixels=ctx.getImageData(0,0,w,h),d=pixels.data;
-  for(let x=0;x<w;x++){
-    const line=horizon(x),sun=.35+.65*Math.exp(-(((x-1030)/420)**2));
-    for(let y=Math.max(0,Math.floor(line-280));y<h;y++){
-      const z=y-line,i=4*(y*w+x);
-      const halo=Math.exp(-Math.abs(z)/56)*sun;
-      const edge=Math.exp(-Math.abs(z)/7)*sun;
-      if(z>=0){
-        const t=Math.sqrt(z)*3.8;
-        const a=x/90+t/25,b=t/5;
-        const warp=noise(a,b)*1.7;
-        let cloud=0;
-        for(let k=1;k<=32;k*=2)cloud+=noise((a+warp)*k,(b+warp)*k)*Math.pow(k,-.43);
-        cloud=Math.max(0,cloud-1.15)*128;
-        const light=sun*Math.exp(-z/230);
-        d[i]=(9+cloud)*light;d[i+1]=(79+cloud)*light;d[i+2]=(154+cloud)*light;
-      }
-      d[i]+=halo*15+edge*177;d[i+1]+=halo*95+edge*194;d[i+2]+=halo*188+edge*175;
-    }
-  }
-  ctx.putImageData(pixels,0,0);
-}
-orbitScene();
-
 function clock(){ $('utc').textContent=new Date().toISOString().slice(11,19)+' UTC'; }
 clock();
 setInterval(clock,1000);
