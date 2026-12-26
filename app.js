@@ -6,34 +6,179 @@ const dict={
 Object.assign(dict,{
  overview:['Overview','अवलोकन','आढावा'],atmosphere:['Atmospheric data','वायुमंडलीय डेटा','वातावरणीय डेटा'],motion:['Motion analysis','गति विश्लेषण','गती विश्लेषण'],logs:['Mission logs','मिशन लॉग','मोहिम नोंदी'],settings:['Settings','सेटिंग्स','सेटिंग्ज'],theme:['Switch theme','थीम बदलें','थीम बदला'],alerts:['Warnings','चेतावनियाँ','इशारे'],connection:['Connection settings','कनेक्शन सेटिंग्स','जोडणी सेटिंग्ज'],endpointLabel:['Telemetry URL','टेलीमेट्री URL','टेलिमेट्री URL'],retryLabel:['Automatic reconnection','स्वचालित पुनः कनेक्शन','स्वयंचलित पुनर्जोडणी'],heightLabel:['Peak altitude (m)','अधिकतम ऊँचाई (m)','कमाल उंची (m)'],speedLabel:['Descent speed (m/s)','अवरोहण गति (m/s)','उतरण्याचा वेग (m/s)'],durationLabel:['Mission duration (s)','मिशन अवधि (s)','मोहिम कालावधी (s)'],simHelp:['Duration must exceed altitude divided by descent speed.','अवधि ऊँचाई / अवरोहण गति से अधिक होनी चाहिए।','कालावधी उंची / उतरण्याचा वेग यापेक्षा जास्त हवा.'],packetLabel:['Packet','पैकेट','पॅकेट'],timeLabel:['Time (s)','समय (s)','वेळ (s)'],altLabel:['Altitude (m)','ऊँचाई (m)','उंची (m)'],sourceLabel:['Source','स्रोत','स्रोत'],zoom:['Zoom','ज़ूम','झूम'],full:['Fullscreen','पूर्ण स्क्रीन','पूर्ण स्क्रीन'],latest:['Latest','नवीनतम','नवीनतम'],weak:['Weak Wi-Fi signal','कमज़ोर Wi-Fi सिग्नल','कमकुवत Wi-Fi सिग्नल'],abnormal:['Abnormal sensor reading','असामान्य सेंसर रीडिंग','असामान्य सेन्सर मूल्य'],clear:['No active warnings','कोई चेतावनी नहीं','सक्रिय इशारे नाहीत'],failed:['Sensor failure','सेंसर विफल','सेन्सर बिघाड']});
 let page='overview', events=[], activeWarnings=[], profile={height:300,speed:8.6,duration:60};const pages=['overview','atmosphere','motion','logs','settings'];const views=Array.from({length:8},()=>({zoom:1,offset:0}));
-function navigate(p){page=p;for(const k of pages)$(k).hidden=k!==p;$('pageTitle').textContent=tr(p);$('metrics').hidden=p!=='overview';$('metrics').style.display=p==='overview'?'':'none';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));draw();}
-function nav(){ $('nav').innerHTML=pages.map(p=>`<button data-page="${p}">${tr(p)}</button>`).join('');$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>navigate(b.dataset.page));navigate(page);}
+// Store each view separately. No credentials or telemetry go into browser storage.
+const offsets = {};
+let restoring = true;
+try {
+  const saved = JSON.parse(sessionStorage.getItem('cansat.views') || '{}');
+  if (pages.includes(saved.page)) page = saved.page;
+  Object.assign(offsets, saved.offsets);
+} catch {}
+function remember() {
+  if (restoring) return;
+  offsets[page] = window.scrollY;
+  try { sessionStorage.setItem('cansat.views', JSON.stringify({page, offsets})); } catch {}
+}
+window.addEventListener('pagehide', remember);
+if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
+function navigate(p) {
+  const changed = page !== p;
+  if (changed) remember();
+  page = p;
+  for (const k of pages) $(k).hidden = k !== p;
+  $('pageTitle').textContent = tr(p);
+  $('metrics').hidden = p !== 'overview';
+  $('metrics').style.display = p === 'overview' ? '' : 'none';
+  for (const b of $('nav').children) {
+    const current = b.dataset.page === p;
+    b.classList.toggle('active', current);
+    if (current) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  }
+  if (page === 'logs') renderWindow(true);
+  draw();
+  if (changed || restoring) window.scrollTo(0, offsets[p] || 0);
+}
+function nav() {
+  if (!$('nav').children.length) {
+    for (const p of pages) {
+      const b = document.createElement('button');
+      b.dataset.page = p;
+      b.onclick = () => navigate(p);
+      $('nav').append(b);
+    }
+  }
+  for (const b of $('nav').children) b.textContent = tr(b.dataset.page);
+  navigate(page);
+}
+$('nav').onkeydown = e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const buttons = [...$('nav').children], i = buttons.indexOf(e.target);
+  const next = {ArrowDown:i+1, ArrowRight:i+1, ArrowUp:i-1, ArrowLeft:i-1,
+                Home:0, End:buttons.length-1}[e.key];
+  if (next === undefined || i < 0) return;
+  e.preventDefault();
+  buttons[(next + buttons.length) % buttons.length].focus();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.fullscreenElement &&
+      !e.target.matches('input,select,textarea,[contenteditable]')) {
+    $('nav').querySelector('[aria-current]').focus();
+  }
+});
+
+let feedbackTimer;
+function feedback(message) {
+  const box = $('feedback');
+  clearTimeout(feedbackTimer);
+  box.textContent = message;
+  feedbackTimer = setTimeout(() => box.textContent = '', 2000);
+}
+document.addEventListener('click', e => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  button.classList.add('pressed');
+  setTimeout(() => button.classList.remove('pressed'), 260);
+}, true);
+
+// A fixed-height window in newest-first order. Preserve the viewed packet
+// when new samples arrive while the reader is away from the top.
+const logBox = $('logBox');
+const rowHeight = parseFloat(getComputedStyle(logBox).getPropertyValue('--row-height'));
+let logTop = 0, logLength = 0, windowKey = '';
+function renderWindow(force = false) {
+  if (page !== 'logs') return;
+  const n = rows.length;
+  const height = logBox.clientHeight;
+  if (height > 0 && n > 0 && logTop > 0) {
+    logTop = Math.min(logTop,Math.max(0,(n+1)*rowHeight - height));
+  }
+  const start = Math.max(0, Math.floor(logTop / rowHeight) - 5);
+  const end = Math.min(n, Math.ceil((logTop + logBox.clientHeight) / rowHeight) + 5);
+  const key = [lang,n,start,end,Math.floor(logTop/rowHeight)].join('/');
+  if (key !== windowKey || force) {
+    windowKey = key;
+    const fragment = document.createDocumentFragment();
+    function gap(size) {
+      if (!size) return;
+      const row = document.createElement('tr');
+      row.setAttribute('aria-hidden','true');
+      const cell = row.insertCell();
+      cell.colSpan = 4;
+      cell.className = 'gap';
+      cell.style.height = size * rowHeight + 'px';
+      fragment.append(row);
+    }
+    gap(start);
+    for (let i = start; i < end; i++) {
+      const r = rows[n-1-i];
+      const row = document.createElement('tr');
+      row.setAttribute('aria-rowindex',i+2);
+      const source = r.source === 'firebase' ? 'Firebase' : tr(r.source);
+      for (const v of [r.packet,r.mission_time.toFixed(1),
+          Number.isFinite(r.altitude) ? r.altitude.toFixed(2) : '—',source]) {
+        row.insertCell().textContent = v;
+      }
+      fragment.append(row);
+    }
+    gap(n-end);
+    $('logrows').replaceChildren(fragment);
+    $('logTable').setAttribute('aria-rowcount',n+1);
+    const first = Math.floor(logTop/rowHeight)+1;
+    const visible = Math.max(1, Math.floor((height-rowHeight)/rowHeight));
+    $('range').textContent = n ? first+'–'+Math.min(n,first+visible-1)+' / '+n : '0 / 0';
+  }
+  if (Math.abs(logBox.scrollTop-logTop) > 0.5) logBox.scrollTop = logTop;
+}
+logBox.onscroll = () => {
+  if (page !== 'logs') return;
+  logTop = Math.max(0,logBox.scrollTop);
+  renderWindow();
+};
+$('newest').onclick = () => {
+  logTop = 0;
+  renderWindow(true);
+  logBox.focus({preventScroll:true});
+};
+window.addEventListener('resize', () => renderWindow(true));
 function warnings(r){let a=[];for(const k of ['bmp','mpu','dht'])if(r[k+'_status']===false)a.push([k.toUpperCase(),'failed']);if(mode!=='simulation'&&Number.isFinite(r.wifi_rssi)&&r.wifi_rssi<-75)a.push(['Wi-Fi','weak']);if((Number.isFinite(r.total_acceleration)&&r.total_acceleration>35)||(Number.isFinite(r.temperature)&&(r.temperature<-40||r.temperature>85))||(Number.isFinite(r.humidity)&&(r.humidity<0||r.humidity>100)))a.push(['','abnormal']);for(const item of a)if(!activeWarnings.some(x=>x.join()===item.join()))events.unshift({item,time:new Date().toLocaleTimeString(),source:mode});events=events.slice(0,200);activeWarnings=a;renderLogs();}
-function renderLogs(){ $('alertbox').textContent=activeWarnings.map(([n,k])=>n+' '+tr(k)).join(' • ')||tr('clear');$('events').textContent='';for(const e of events){const p=document.createElement('p');p.textContent=e.time+' · '+tr(e.source==='simulation'?'simulation':'live')+' · '+e.item[0]+' '+tr(e.item[1]);$('events').append(p)}$('logrows').innerHTML='';for(const r of rows.slice(-100).reverse()){const row=document.createElement('tr');for(const v of [r.packet,r.mission_time.toFixed(1),Number.isFinite(r.altitude)?r.altitude.toFixed(2):'—',tr(r.source==='simulation'?'simulation':'live')]){const c=document.createElement('td');c.textContent=v;row.append(c)}$('logrows').append(row)}}
+function renderLogs(){ const summary=activeWarnings.map(([n,k])=>n+' '+tr(k)).join(' • ')||tr('clear');if($('alertbox').textContent!==summary)$('alertbox').textContent=summary;$('events').textContent='';for(const e of events){const p=document.createElement('p');p.textContent=e.time+' · '+tr(e.source==='simulation'?'simulation':'live')+' · '+e.item[0]+' '+tr(e.item[1]);$('events').append(p)}
+  if (logTop > 0) logTop += (rows.length-logLength)*rowHeight;
+  logLength = rows.length;
+  renderWindow();
+}
 const metrics=[['flight_state','', 'Flight state','उड़ान स्थिति','उड्डाण स्थिती'],['mission_time','s','Mission time','मिशन समय','मोहिम वेळ'],['packet','','Packet','पैकेट','पॅकेट'],['temperature','°C','Temperature','तापमान','तापमान'],['dht_temperature','°C','DHT temperature','DHT तापमान','DHT तापमान'],['humidity','%','Humidity','आर्द्रता','आर्द्रता'],['pressure','hPa','Pressure','दबाव','दाब'],['altitude','m','Altitude','ऊँचाई','उंची'],['max_altitude','m','Peak altitude','अधिकतम ऊँचाई','कमाल उंची'],['vertical_velocity','m/s','Vertical velocity','ऊर्ध्व गति','उभा वेग'],['total_acceleration','m/s²','Acceleration','त्वरण','त्वरण'],['max_acceleration','m/s²','Peak acceleration','अधिकतम त्वरण','कमाल त्वरण'],['wifi_rssi','dBm','Signal','सिग्नल','सिग्नल']];
 const configs=[['altitude','raw_altitude'],['vertical_velocity'],['temperature','dht_temperature'],['pressure'],['humidity'],['accel_x','accel_y','accel_z'],['gyro_x','gyro_y','gyro_z'],['roll','pitch','yaw']];
 const labels=[['Altitude','ऊँचाई','उंची'],['Velocity','गति','वेग'],['Temperature','तापमान','तापमान'],['Pressure','दबाव','दाब'],['Humidity','आर्द्रता','आर्द्रता'],['Acceleration','त्वरण','त्वरण'],['Gyroscope','जाइरोस्कोप','जायरोस्कोप'],['Orientation','अभिविन्यास','अभिमुखता']];
-const units=['m','m/s','°C','hPa','%','m/s²','°/s','°'];const colors=['#72eadf','#ffba72','#bd9cff'];
+const units=['m','m/s','°C','hPa','%','m/s²','°/s','°'];const plot = j => 'var(--plot-'+j+')';
 let lang=0,mode='offline',statusKey='offline',noticeKey='',generation=0,timer,controller,history=[],rows=[],recording=false,last=null,fresh=0,simStart=0,peak=0;
 const tr=k=>dict[k]?.[lang]??k;
-function displayStatus(k){statusKey=k;$('status').textContent=tr(k);$('status').className=['cloudLive','live'].includes(k)?'live':k==='simulation'?'sim':'';}
+function displayStatus(k){statusKey=k;if($('status').textContent!==tr(k))$('status').textContent=tr(k);$('status').className=['cloudLive','live'].includes(k)?'live':k==='simulation'?'sim':'';}
 function notice(k=''){noticeKey=k;$('notice').textContent=k?tr(k):'';}
-function build(){ $('metrics').innerHTML=metrics.map(([k,u,...names])=>`<div class="metric"><span>${names[lang]}</span><strong id="m_${k}">—</strong><span>${u}</span></div>`).join('');const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button data-z="${i}">${tr('zoom')} +</button><button data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${tr('latest')}"><button data-full="${i}">${tr('full')}</button></div><canvas id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${colors[j]}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw()}}});}
+function build(){ $('metrics').innerHTML=metrics.map(([k,u,...names])=>`<div class="metric"><span>${names[lang]}</span><strong id="m_${k}">—</strong><span>${u}</span></div>`).join('');const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button aria-label="${labels[i][lang]} · ${tr('zoom')} +" data-z="${i}">${tr('zoom')} +</button><button aria-label="${labels[i][lang]} · ${tr('zoom')} −" data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${labels[i][lang]} · ${tr('timeLabel')}"><button aria-label="${labels[i][lang]} · ${tr('full')}" data-full="${i}">${tr('full')}</button></div><canvas aria-label="${labels[i][lang]} (${units[i]})" id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${plot(j)}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw();feedback(labels[i][lang]+' · '+views[i].zoom+'×')}}});}
 function show(r){for(const [k] of metrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}$('health').textContent=['bmp','mpu','dht'].map(k=>k.toUpperCase()+': '+(r[k+'_status']===true?tr('ok'):r[k+'_status']===false?tr('bad'):'—')).join(' | ');if([r.roll,r.pitch,r.yaw].every(Number.isFinite)){$('cube').style.transform=`rotateZ(${r.roll}deg) rotateX(${r.pitch}deg) rotateY(${r.yaw}deg)`;$('world').style.transform=`rotate(${-r.roll}deg) translateY(${Math.max(-90,Math.min(90,r.pitch))}px)`;$('angles').textContent=`R ${r.roll.toFixed(1)}° / P ${r.pitch.toFixed(1)}° / Y ${r.yaw.toFixed(1)}°`;}}
-function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='10px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
-function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent=rows.length;}show(r);warnings(r);draw();}
+function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='12px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=getComputedStyle(c).getPropertyValue("--plot-"+j).trim();ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
+function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();}
 function reset(next){generation++;clearTimeout(timer);controller?.abort();mode=next;activeWarnings=[];renderLogs();history=[];last=null;fresh=0;build();$('health').textContent='—';$('angles').textContent='—';$('cube').style.transform='';$('world').style.transform='';notice();return generation;}
 async function poll(g,url){controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),3000);try{const res=await fetch(url,{cache:'no-store',signal:controller.signal});if(!res.ok)throw Error();const r=await res.json();if(g!==generation)return;if(!Number.isFinite(r.packet)||!Number.isFinite(r.mission_time))throw Error();accept(r);displayStatus(Date.now()-fresh<3500?'live':'stale');notice();}catch(e){if(g===generation){displayStatus('offline');notice('error');}}finally{clearTimeout(timeout);if(g===generation&&(statusKey!=='offline'||$('retry').checked))timer=setTimeout(()=>poll(g,url),1000);}}
 $('connect').onclick=()=>{let u;try{u=new URL($('endpoint').value);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{notice('invalid');return}const g=reset('live');displayStatus('connecting');if(location.protocol==='https:'&&u.protocol==='http:'){displayStatus('offline');notice('mixed');return}poll(g,u.href);};
-$('disconnect').onclick=()=>{reset('offline');displayStatus('offline');};
+$('disconnect').onclick=()=>{reset('offline');displayStatus('offline');feedback(tr('offline'));};
 function simulate(g){if(g!==generation)return;const t=Math.min((Date.now()-simStart)/1000,profile.duration),phase=t,ascent=profile.duration-profile.height/profile.speed,alt=phase<ascent?phase*profile.height/ascent:Math.max(0,profile.height-(phase-ascent)*profile.speed),v=phase<ascent?profile.height/ascent:phase<profile.duration?-profile.speed:0;peak=Math.max(peak,alt);const ax=Math.sin(t)*.8,ay=Math.cos(t*.7)*.6,az=9.81+Math.sin(t*2)*.3;accept({packet:Math.floor(t),mission_time:t,flight_state:phase<ascent?'ASCENDING':phase<profile.duration?'DESCENDING':'LANDED',temperature:27-alt*.0065,dht_temperature:26-alt*.0065,humidity:61+Math.sin(t/8)*3,pressure:943.74*Math.pow(1-alt/44330,1/.1903),raw_altitude:alt+Math.sin(t*3)*.4,altitude:alt,max_altitude:peak,vertical_velocity:v,accel_x:ax,accel_y:ay,accel_z:az,total_acceleration:Math.hypot(ax,ay,az),max_acceleration:10.5,gyro_x:Math.cos(t)*10,gyro_y:Math.sin(t)*8,gyro_z:5,roll:Math.sin(t)*20,pitch:Math.cos(t*.7)*12,yaw:(t*5)%360,bmp_status:true,mpu_status:true,dht_status:true,wifi_connected:false,wifi_rssi:null,ip_address:'SIMULATION'});if(t<profile.duration)timer=setTimeout(()=>simulate(g),1000);}
-$('sim').onclick=()=>{profile={height:+$('height').value,speed:+$('speed').value,duration:+$('duration').value};if(!['height','speed','duration'].every(k=>$(k).checkValidity())||!Object.values(profile).every(v=>Number.isFinite(v)&&v>0)||profile.duration<=profile.height/profile.speed){notice('simHelp');navigate('settings');return}const g=reset('simulation');displayStatus('simulation');simStart=Date.now();peak=0;simulate(g);};
-$('record').onclick=()=>{recording=true;$('record').disabled=true;$('stop').disabled=false;};$('stop').onclick=()=>{recording=false;$('record').disabled=false;$('stop').disabled=true;};$('csv').onclick=()=>{if(!rows.length)return;const keys=[...new Set(rows.flatMap(Object.keys))],esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='CanSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('lang').onchange=()=>{lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');$('lang').onchange();
+$('sim').onclick=()=>{profile={height:+$('height').value,speed:+$('speed').value,duration:+$('duration').value};if(!['height','speed','duration'].every(k=>$(k).checkValidity())||!Object.values(profile).every(v=>Number.isFinite(v)&&v>0)||profile.duration<=profile.height/profile.speed){notice('simHelp');navigate('settings');return}const g=reset('simulation');displayStatus('simulation');simStart=Date.now();peak=0;simulate(g);feedback(tr('simulation'));};
+$('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))],esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='CanSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('lang').onchange=()=>{lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
 
-for(let i=0;i<20;i++){const e=document.createElement('div');e.className='side';e.style.transform=`rotateY(${i*18}deg) translateZ(49px)`;$('cube').append(e)}for(const sign of [-1,1]){const e=document.createElement('div');e.className='cap';e.style.transform=`rotateX(90deg) translateZ(${sign*70}px)`;$('cube').append(e)}$('theme').onclick=()=>{document.documentElement.classList.toggle('light');draw()};document.addEventListener('fullscreenchange',draw);
+for(let i=0;i<20;i++){const e=document.createElement('div');e.className='side';e.style.transform=`rotateY(${i*18}deg) translateZ(49px)`;$('cube').append(e)}for(const sign of [-1,1]){const e=document.createElement('div');e.className='cap';e.style.transform=`rotateX(90deg) translateZ(${sign*70}px)`;$('cube').append(e)}$('theme').onclick=()=>{const light=document.documentElement.classList.toggle('light');feedback(tr(light?'lightMode':'darkMode'));draw()};document.addEventListener('fullscreenchange',draw);
 
 Object.assign(dict,{
+  skip:['Skip to content','सामग्री पर जाएँ','मुख्य भागाकडे जा'],
+  started:['Recording started','रिकॉर्डिंग शुरू हुई','नोंद सुरू झाली'],
+  stopped:['Recording stopped','रिकॉर्डिंग बंद हुई','नोंद थांबली'],
+  empty:['Record readings before exporting','पहले डेटा रिकॉर्ड करें','आधी डेटा नोंदवा'],
+  exported:['CSV download requested','CSV डाउनलोड शुरू','CSV डाउनलोड सुरू'],
+  lightMode:['Light theme','लाइट थीम','फिकट थीम'],
+  darkMode:['Dark theme','डार्क थीम','गडद थीम'],
   account:['Dashboard email','डैशबोर्ड ईमेल','डॅशबोर्ड ईमेल'],
   pass:['Dashboard password','डैशबोर्ड पासवर्ड','डॅशबोर्ड संकेतशब्द'],
   signin:['Connect to Firebase','Firebase से जुड़ें','Firebase शी जोडा'],
@@ -54,7 +199,7 @@ const firebaseConfig = {
 };
 const safeOrigin=location.protocol==='https:' ||
  (location.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
-$('cloudButton').onclick=()=>{navigate('settings');$('cloudForm').scrollIntoView();};
+$('cloudButton').onclick=()=>{navigate('settings');$('cloudForm').scrollIntoView();if(safeOrigin)$('account').focus({preventScroll:true});};
 if(!safeOrigin){
   $('cloudFields').disabled=true;
   $('secureHint').hidden=false;
@@ -111,15 +256,14 @@ $('cloudForm').onsubmit=async e=>{
     },g);
     if(g!==generation)return;
     navigate('overview');
-    window.scrollTo(0,0);
     cloudPoll(g,{token:result.idToken,refresh:result.refreshToken,renew:Date.now()+3000000});
   }catch(err){
     if(g!==generation)return;
     displayStatus('offline');
     notice(err.message==='denied'?'denied':'network');
-    window.scrollTo(0,0);
+    $('notice').scrollIntoView({block:'center'});
   }
 };
 $('lang').onchange();
-
+restoring = false;
 })();
