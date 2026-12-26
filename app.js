@@ -195,7 +195,7 @@ function instruments(r={}){
   $('angles').innerHTML=parts.map(([key,limit])=>{
     const v=r[key],ok=Number.isFinite(v),pct=ok?Math.min(1,Math.abs(v)/limit):0;
     const value=ok?v.toFixed(key==='humidity'?0:1)+(key==='humidity'?'%':'°'):'—';
-    const name=key==='humidity'?metrics[4][lang+2]:tr(key);
+    const name=key==='humidity'?metrics.find(m=>m[0]===key)[lang+2]:tr(key);
     return '<div class="gauge"><b style="--arc:'+pct*300+'deg">'+value+'</b><span>'+name+'</span></div>';
   }).join('');
   $('axes').innerHTML=['accel','gyro'].map((kind,i)=>{

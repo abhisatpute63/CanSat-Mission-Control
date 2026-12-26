@@ -480,3 +480,14 @@ footer .design-credit strong{font-size:13px}
  .readouts .metric span,.scale{font-size:13px}
  .console article{min-width:0}
 }
+aside{flex-direction:row}
+#craftToggle .scene{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center}
+#craftToggle .cube{display:block}
+#craftToggle .craftTag{position:relative;display:inline-block;white-space:nowrap}
+#craftToggle[aria-pressed=false]{height:113px}
+#craftToggle[aria-pressed=false] .scene{height:83px}
+#craftToggle[aria-pressed=false] .cube{scale:.33}
+.planetArt{width:min(98%,clamp(560px,46vw,825px));top:46%}
+@media(max-width:880px){.planetArt{width:min(86vw,520px);top:44%}}
+@media(max-width:650px){.planetArt{width:94vw;top:42%}}
+@media(min-width:1041px) and (max-width:1300px){nav button{padding-inline:7px}}
