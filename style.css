@@ -289,8 +289,6 @@ button,select,input{background:var(--raised);font-size:13px;font-weight:550}
 .idPlate {position:absolute;top:40%;left:28%;width:44%;height:19%;display:grid;place-items:center;
   background:#101f36;color:white;border:1px solid #ffd58d;letter-spacing:1px;font:bold 10px var(--mono)}
 .satFace:is(.top,.bottom) .cells {background:repeating-linear-gradient(45deg,#435972 0 2px,#2c4059 2px 5px)}
-.hatch {position:absolute;inset:24%;border:4px solid #d4e4f1;border-radius:12%;box-shadow:0 0 0 2px #0e2134;
-  background:radial-gradient(circle at 42% 40%,#9afdff,#285e88 12%,#062140 24%,#030d21 38%,#8da8c1 39%,#273c53 46%,#0a1a2f 48%)}
 @media(max-width:560px){.cube{--half:53px}}
 
 /* Design credit */
@@ -488,7 +486,6 @@ aside{flex-direction:row}
   transform:none;transition:transform .48s ease-in-out}
 .modelStage .idPlate{font-size:3.6cqi;letter-spacing:.2cqi}
 .modelStage .cells{border-width:.7cqi}
-.modelStage .hatch{border-width:1cqi}
 .modelFoot{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;min-height:38px}
 #modelSource{font:12px var(--mono);color:var(--muted);text-align:center}
 #modelSource:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:8px}
@@ -514,8 +511,6 @@ aside{flex-direction:row}
 .barrel{inset:auto;top:50%;left:50%;margin:calc(var(--diameter) / -2) 0 0 calc(var(--diameter) / -2);width:var(--diameter);height:var(--diameter)}
 .edge{top:50%;left:50%;translate:-50% -50%;height:var(--depth);background:linear-gradient(#7d90a8,#cad9e5 15%,#647589 40%,#c3d1dc 75%,#425574)}
 .lid{inset:0;border-radius:50%;background:radial-gradient(#253245 45%,#7c94aa 49%,#d7e4ee 55%,#708ca8 65%,#243548)}
-.optic .edge{background:linear-gradient(#111d29,#455368 14%,#0a1220 20% 76%,#ecb553 78% 88%,#0d1724 90%)}
-.optic .lid{background:radial-gradient(circle at 38% 29%,#c0faff,transparent 13%),radial-gradient(circle,#021127 10%,#144677 29%,#06182c 46%,#48839f 50%,#020910 55% 62%,#5c7285 64%,#101b27 70%)}
 .antenna .edge{background:linear-gradient(#c9d6df,#738ea1)}
 .tip .edge,.tip .lid{background:#f4b859}
 .hoop{position:absolute;inset:-58%;border:1px solid var(--guide);border-radius:50%;pointer-events:none}

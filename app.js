@@ -274,7 +274,7 @@ for (const [name,axis,degrees] of faces) {
   face.className='satFace '+name;
   face.style.transform='rotate'+axis+'('+degrees+'deg) translateZ(var(--half))';
   face.innerHTML='<span class="cells"></span><span class="rail"></span>'+
-    (axis==='X'?'<span class="hatch"></span>':'<span class="idPlate">CS-01</span>');
+    (axis==='X'?'':'<span class="idPlate">CS-01</span>');
   $('cube').append(face);
 }
 // Instrument details share the same local coordinate system as the six panels.
@@ -300,9 +300,6 @@ function cylinder(parent, diameter, depth, extra, steps=20){
   part(barrel,'lid','translateZ(var(--depth))');
   return barrel;
 }
-cylinder(deck,16,3.3,'mount',32);
-const lens=cylinder(deck,12,3.5,'optic',28);
-lens.style.transform='translateZ(3.3cqi)';
 for(const sign of [-1,1]){
   const stem=cylinder(deck,1.05,10,'antenna',8);
   stem.style.transform='translate3d('+sign*13+'cqi,-13cqi,0) rotateY('+sign*16+'deg)';
