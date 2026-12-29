@@ -524,8 +524,8 @@ function update8(){
  const span=f?f.packet-f.first+1:0;
  $('qualityBox').innerHTML=paired(tr('packet8'),f?f.n+' / '+span+' · '+Math.min(100,Math.round(f.n/span*100))+'%':'—')+
  paired(tr('age8'),f&&live?Math.round(age)+' s':'—')+paired('Wi-Fi',num8(last?.wifi_rssi,' dBm'));
- const tests=[[tr('fresh8'),ok],[tr('ready8'),state==='READY'],['BMP280',last?.bmp_status===true&&Number.isFinite(last.pressure)],['MPU6500',last?.mpu_status===true&&[last.roll,last.pitch,last.yaw].every(Number.isFinite)],['DHT11',last?.dht_status===true&&Number.isFinite(last.humidity)]];
- const go=tests.every(a=>a[1])&&!activeWarnings.some(([n])=>mode!=='usb'||n!=='Wi-Fi');
+ const tests=[['BMP280',last?.bmp_status===true&&Number.isFinite(last.pressure)],['MPU6500',last?.mpu_status===true&&[last.roll,last.pitch,last.yaw].every(Number.isFinite)],['DHT11',last?.dht_status===true&&Number.isFinite(last.humidity)]];
+ const go=ok&&state==='READY'&&tests.every(a=>a[1])&&!activeWarnings.some(([n])=>mode!=='usb'||n!=='Wi-Fi');
  put8('verdict',go?'GO':'NO-GO');$('verdict').classList.toggle('pass8',go);
  $('checks').innerHTML=tests.map(([k,v])=>paired(k,v?'✓':'—')).join('');
 }
