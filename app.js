@@ -388,7 +388,7 @@ $('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.lengt
 // Flight tools share the existing source generation and recording lifecycle.
 const words8={
  readEvery:'Readings every 20 seconds|हर 20 सेकंड में रीडिंग|दर 20 सेकंदांनी रीडिंग',
- mapLabel:'Show basemap|नक्शा दिखाएँ|नकाशा दाखवा',hideMap:'Hide basemap|नक्शा छिपाएँ|नकाशा लपवा',readerExit:'Sign out|साइन आउट|साइन आउट',
+ readerExit:'Sign out|साइन आउट|साइन आउट',
 local8:'Local Wi-Fi|स्थानीय वाई-फाई|स्थानिक वाय-फाय',
 review:'Flight review|उड़ान समीक्षा|उड्डाण आढावा',about:'About|परिचय|परिचय',
 summary:'Landing summary|लैंडिंग सारांश|लँडिंग सारांश',reportBtn:'Print / Save PDF|प्रिंट / PDF सहेजें|प्रिंट / PDF जतन करा',
@@ -404,9 +404,6 @@ hint8:'Press Start simulation to see a demo flight|डेमो उड़ान 
 judge:'Judge mode|निर्णायक मोड|परीक्षक मोड',voice:'Voice alerts|आवाज़ से अलर्ट|आवाज सूचना',offline8:'Offline|ऑफलाइन|ऑफलाइन',
 launch:'Launch|प्रक्षेपण|प्रक्षेपण',quality:'Data quality|डेटा गुणवत्ता|डेटा गुणवत्ता',prelaunch:'Pre-launch check|प्रक्षेपण जाँच|प्रक्षेपण तपासणी',
 scope8:'Telemetry only. Confirm battery, mounting and recovery separately.|केवल डेटा की जाँच। बैटरी, माउंट और रिकवरी अलग से जाँचें।|केवळ डेटाची तपासणी. बॅटरी, जोडणी व पुनर्प्राप्ती स्वतंत्र तपासा.',
-gps8:'GPS track & drift|GPS मार्ग और बहाव|GPS मार्ग व विचलन',osm:'Open map ↗|नक्शा खोलें ↗|नकाशा उघडा ↗',
-noFix:'No GPS fix. A GPS receiver and latitude / longitude are required.|GPS उपलब्ध नहीं। GPS रिसीवर, अक्षांश और देशांतर चाहिए।|GPS उपलब्ध नाही. GPS रिसीव्हर, अक्षांश व रेखांश आवश्यक.',
-drift:'Descent drift proxy, m/s · wind and canopy combined|उतरते समय बहाव, m/s · हवा और पैराशूट|उतरताना विचलन, m/s · वारा आणि पॅराशूट',
 lost8:'Signal lost • readings frozen|सिग्नल खो गया • डेटा रुका|सिग्नल गेला • डेटा थांबला',
 age8:'Last reading|अंतिम डेटा|शेवटचा डेटा',packet8:'Packets received|मिले पैकेट|मिळालेली पॅकेट',fresh8:'Fresh live data|नया लाइव डेटा|ताजा थेट डेटा',ready8:'Flight state READY|उड़ान तैयार|उड्डाण तयार',
 noData:'Waiting for a flight|उड़ान की प्रतीक्षा|उड्डाणाची प्रतीक्षा',speakFail:'Voice unavailable for this language|इस भाषा की आवाज़ उपलब्ध नहीं|या भाषेचा आवाज उपलब्ध नाही',
@@ -418,7 +415,7 @@ copied8:'Link copied|लिंक कॉपी हुई|लिंक कॉप�
 };
 for(const [k,v] of Object.entries(words8))dict[k]=v.split('|');
 const viewer=new URLSearchParams(location.search).get('view')==='live';
-let mapShown=false,mapCenter=null,flight=null,summary=null,voiceOn=false,judgeOn=false,alarm=false,said='',cacheKey='waiting8',files8=[null,null],fileGen=[0,0],demoRequest=false;
+let flight=null,summary=null,voiceOn=false,judgeOn=false,alarm=false,said='',cacheKey='waiting8',files8=[null,null],fileGen=[0,0],demoRequest=false;
 const put8=(id,value)=>{$(id).textContent=value};
 const num8=(v,u='')=>Number.isFinite(v)?v.toFixed(2)+u:'—';
 const paired=(k,v)=>'<div class="pair8"><span>'+k+'</span><b>'+v+'</b></div>';
@@ -432,8 +429,6 @@ function clear8(next){
   flight=null;alarm=false;said='';judgeOn=next==='simulation'&&demoRequest;demoRequest=false;
   nextReading=0;spokenFrame=null;window.speechSynthesis?.cancel();
   $('links8').open=false;
-  mapShown=false;hideBase();$('osm').hidden=true;
-  $('track8').setAttribute('hidden','');
 }
 let nextReading=0, spokenFrame=null;
 function validReading(){
@@ -486,7 +481,7 @@ function speak8(text){
   synth.cancel();synth.speak(u);
 }
 function freshStats(r,source){
- return {source,start:r.mission_time,end:r.mission_time,first:r.packet,packet:r.packet,n:0,peak:null,down:null,state:'',track:[],descent:null,fix:false,drift:null};
+ return {source,start:r.mission_time,end:r.mission_time,first:r.packet,packet:r.packet,n:0,peak:null,down:null,state:''};
 }
 function add8(f,r){
  f.end=r.mission_time;f.packet=r.packet;f.n++;
@@ -494,47 +489,11 @@ function add8(f,r){
  for(const v of [r.altitude,r.max_altitude])if(Number.isFinite(v))f.peak=Math.max(f.peak??v,v);
  if(Number.isFinite(r.vertical_velocity))f.down=Math.max(f.down??0,-r.vertical_velocity);
 }
-function gpsPoint(f,r){
- const y=r.latitude??r.lat,x=r.longitude??r.lon??r.lng;
- f.fix=Number.isFinite(y)&&Number.isFinite(x)&&Math.abs(y)<=90&&Math.abs(x)<=180&&![false,0].includes(r.gps_fix);
- if(!f.fix){f.descent=null;f.drift=null;return}
- const p={x,y,t:r.mission_time};
- f.track.push(p);if(f.track.length>500)f.track.shift();
- if(f.state==='DESCENDING'){
-  f.descent??=p;
-  const a=f.descent,dt=p.t-a.t;
-  if(dt>=3)f.drift=Math.hypot((p.x-a.x)*Math.cos(y*Math.PI/180),p.y-a.y)*111195/dt;
- }else if(f.state!=='LANDED'){f.descent=null;f.drift=null}
-}
 function capture8(r){
  if(!flight||r.mission_time<flight.end||r.packet<flight.packet){flight=freshStats(r,mode);said=''}
  const landing=flight.state!=='LANDED'&&r.flight_state==='LANDED';
- add8(flight,r);gpsPoint(flight,r);
- if(landing){summary={...flight,track:[],when:new Date().toISOString()};review8()}
-}
-function hideBase(){
- mapCenter=null;$('basemap8').hidden=true;
- if($('basemap8').src)$('basemap8').removeAttribute('src');
-}
-function track8(){
- const f=flight,svg=$('track8');
- svg.toggleAttribute('hidden',!f?.fix);$('osm').hidden=!f?.fix;
- $('mapToggle').hidden=!f?.fix;
- if(!f?.fix){mapShown=false;hideBase();put8('fix8',tr('noFix'));return}
- const p=f.track.at(-1);
- put8('mapToggle',tr(mapShown?'hideMap':'mapLabel'));
- if(mapShown && (!mapCenter || (Date.now()-mapCenter.time>12000 && (mapCenter.x!==p.x||mapCenter.y!==p.y)))){
-  mapCenter={x:p.x,y:p.y,time:Date.now()};
-  const bbox=[p.x-.005,p.y-.004,p.x+.005,p.y+.004].join(',');
-  $('basemap8').src='https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+p.y+','+p.x;
-  $('basemap8').hidden=false;
- }
- const pts=f.track.map(q=>[(q.x-p.x)*111195*Math.cos(p.y*Math.PI/180),(p.y-q.y)*111195]);
- const scale=60/Math.max(10,...pts.flat().map(Math.abs));
- const coords=pts.map(([x,y])=>[160+x*scale,78+y*scale].join(',')).join(' ');
- svg.innerHTML='<path d="M0 78H320M160 0V156" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="currentColor" stroke-width="3" points="'+coords+'"/><circle cx="160" cy="78" r="5" fill="#FF7A29"/><text x="6" y="18" fill="currentColor">N ↑</text><text x="6" y="149" fill="currentColor">'+Math.round(60/scale)+' m / 60 px</text>';
- put8('fix8',p.y.toFixed(5)+', '+p.x.toFixed(5)+' • '+tr('drift')+' '+num8(f.drift));
- $('osm').href='https://www.openstreetmap.org/?mlat='+p.y+'&mlon='+p.x+'#map=17/'+p.y+'/'+p.x;
+ add8(flight,r);
+ if(landing){summary={...flight,when:new Date().toISOString()};review8()}
 }
 function update8(){
  const f=flight,state=f?.state,live=live8(),age=f?(Date.now()-fresh)/1000:0;
@@ -569,7 +528,6 @@ function update8(){
  const go=tests.every(a=>a[1])&&!activeWarnings.some(([n])=>mode!=='usb'||n!=='Wi-Fi');
  put8('verdict',go?'GO':'NO-GO');$('verdict').classList.toggle('pass8',go);
  $('checks').innerHTML=tests.map(([k,v])=>paired(k,v?'✓':'—')).join('');
- track8();
 }
 function stats8(f){
  return [num8(f.end-f.start,' s'),num8(f.peak,' m'),num8(f.down,' m/s'),String(f.n)];
@@ -655,7 +613,6 @@ function init8(){
  document.documentElement.classList.toggle('viewer8',viewer);
  if(viewer){page='settings';nav();$('account').focus();$('hint8').hidden=false;put8('hint8',tr('viewer8'))}
  $('exitViewer').onclick=()=>{$('disconnect').onclick();$('account').value='';navigate('settings')};
- $('mapToggle').onclick=()=>{mapShown=!mapShown;if(!mapShown)hideBase();track8()};
  $('menu8').onclick=()=>{
   const open=$('menu8').getAttribute('aria-expanded')!=='true';
   $('menu8').setAttribute('aria-expanded',String(open));$('nav').classList.toggle('open8',open)

@@ -29,7 +29,7 @@ nav button.active{color:var(--accent)}
 #status.sim{color:var(--sim)}
 #explain,#quick,a{color:var(--accent)}
 #explain,#landed8{padding:9px 0;font-size:14px}
-.workgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+.workgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
 #review .workgrid{grid-template-columns:1fr 1fr}
 .console article,.workgrid article,#about article,#review article,.page:not(#overview) article{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0}
 .console article{padding:12px}
@@ -46,7 +46,6 @@ nav button.active{color:var(--accent)}
 .cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;overflow-wrap:anywhere;row-gap:18px}
 .workgrid p,#about p,.workgrid small{color:var(--muted);font-size:14px;line-height:1.55}
 .workgrid small{font-size:12px;display:block;margin-top:9px}
-#track8{display:block;width:100%;background:var(--bg);color:var(--accent)}
 #about article+article,#reportBtn,.line8{margin-top:12px}
 #about a{overflow-wrap:anywhere}
 .bio{display:flex;gap:24px;align-items:center}
@@ -88,8 +87,6 @@ nav button.active{color:var(--accent)}
  #paper *{color:#111!important;font-family:system-ui}
  #paper .pair8{padding:14px 0}
 }
-#basemap8{width:100%;height:230px;border:0;margin:8px 0}
-#mapToggle{margin:8px 0}
 #health .online:before{background:var(--ok8)}
 #health .failed:before{background:var(--bad)}
 #health .failed{color:var(--bad)}
