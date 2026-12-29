@@ -186,7 +186,7 @@ iconSheet.textContent=icons.join('\n');
 document.head.append(iconSheet);
 
 const highlights=['temperature','dht_temperature','humidity','pressure'];
-const missionKeys=['flight_state','mission_time','altitude','vertical_velocity'];
+const visibleMetrics=metrics.filter(([key])=>!['flight_state','mission_time','altitude','vertical_velocity'].includes(key));
 const listMetrics=keys=>keys.map(k=>metricMarkup(metrics.find(m=>m[0]===k))).join('');
 function metricMarkup([k,u,...names]){
   return '<div class="metric" data-icon="'+k+'"><span>'+names[lang]+'</span>'+
@@ -242,7 +242,6 @@ function attitude(r) {
 }
 
 Object.assign(dict,{
-  missionData:['Flight telemetry','उड़ान डेटा','उड्डाण डेटा'],
   noAttitude:['IMU data unavailable','IMU डेटा उपलब्ध नहीं','IMU डेटा उपलब्ध नाही'],
   gauges:['Attitude & humidity','अभिविन्यास और आर्द्रता','अभिमुखता व आर्द्रता'],
   roll:['Roll','रोल','रोल'],pitch:['Pitch','पिच','पिच'],yaw:['Yaw','यॉ','यॉ'],
@@ -250,11 +249,10 @@ Object.assign(dict,{
   footer:['Estimated attitude • Local or Firebase','अनुमानित अभिविन्यास • स्थानीय या Firebase','अंदाजित अभिमुखता • स्थानिक किंवा Firebase']
 });
 function build(){ $('metrics').innerHTML=listMetrics(highlights);
-$('mission').innerHTML=listMetrics(missionKeys);
-$('details').innerHTML=metrics.filter(m=>!highlights.includes(m[0])&&!missionKeys.includes(m[0])).map(metricMarkup).join('');
+$('details').innerHTML=visibleMetrics.filter(m=>!highlights.includes(m[0])).map(metricMarkup).join('');
 instruments(last || {});
 const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button aria-label="${labels[i][lang]} · ${tr('zoom')} +" data-z="${i}">${tr('zoom')} +</button><button aria-label="${labels[i][lang]} · ${tr('zoom')} −" data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${labels[i][lang]} · ${tr('timeLabel')}"><button aria-label="${labels[i][lang]} · ${tr('full')}" data-full="${i}">${tr('full')}</button></div><canvas aria-label="${labels[i][lang]} (${units[i]})" id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${plot(j)}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw();feedback(labels[i][lang]+' · '+views[i].zoom+'×')}}});}
-function show(r){for(const [k] of metrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);attitude(r);}
+function show(r){for(const [k] of visibleMetrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);attitude(r);}
 function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='12px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=getComputedStyle(c).getPropertyValue("--plot-"+j).trim();ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
 function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];capture8(r);last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();update8();}
 Object.assign(dict,{
@@ -415,7 +413,7 @@ copied8:'Link copied|लिंक कॉपी हुई|लिंक कॉप�
 };
 for(const [k,v] of Object.entries(words8))dict[k]=v.split('|');
 const viewer=new URLSearchParams(location.search).get('view')==='live';
-let flight=null,summary=null,voiceOn=false,judgeOn=false,alarm=false,said='',cacheKey='waiting8',files8=[null,null],fileGen=[0,0],demoRequest=false;
+let flight=null,summary=null,voiceOn=false,judgeOn=false,alarm=false,cacheKey='waiting8',files8=[null,null],fileGen=[0,0],demoRequest=false;
 const put8=(id,value)=>{$(id).textContent=value};
 const num8=(v,u='')=>Number.isFinite(v)?v.toFixed(2)+u:'—';
 const paired=(k,v)=>'<div class="pair8"><span>'+k+'</span><b>'+v+'</b></div>';
@@ -426,7 +424,7 @@ function closeMenu8(){
   $('nav').classList.remove('open8');
 }
 function clear8(next){
-  flight=null;alarm=false;said='';judgeOn=next==='simulation'&&demoRequest;demoRequest=false;
+  flight=null;alarm=false;judgeOn=next==='simulation'&&demoRequest;demoRequest=false;
   nextReading=0;spokenFrame=null;window.speechSynthesis?.cancel();
   $('links8').open=false;
 }
@@ -446,8 +444,6 @@ function readingText(full=false){
   parts.push(words(label)+' '+value+' '+words(unit));
  };
  const degrees='degrees|डिग्री|अंश', tempUnit='degrees Celsius|डिग्री सेल्सियस|अंश सेल्सिअस';
- add('altitude','bmp','Altitude|ऊँचाई|उंची','metres|मीटर|मीटर',2);
- add('vertical_velocity','bmp','Vertical speed|ऊर्ध्वाधर गति|उभा वेग','metres per second|मीटर प्रति सेकंड|मीटर प्रति सेकंद',2);
  add('temperature','bmp','Temperature|तापमान|तापमान',tempUnit);
  add('humidity','dht','Humidity|नमी|आर्द्रता','percent|प्रतिशत|टक्के');
  add('pressure','bmp','Pressure|वायुदाब|हवेचा दाब','hectopascals|हेक्टोपास्कल|हेक्टोपास्कल');
@@ -461,11 +457,11 @@ function readingText(full=false){
  const source=flight.source==='simulation'?tr('sim'):flight.source==='replay'?tr('replay'):'';
  return [source,...(parts.length?parts:[tr('noData')])].filter(Boolean).join('. ')+'.';
 }
-function readValues(full=false,alertText=''){
+function readValues(full=false){
  if(!validReading())return;
  nextReading=Date.now()+20000;
  spokenFrame=last;
- speak8([alertText,readingText(full)].filter(Boolean).join('. '));
+ speak8(readingText(full));
 }
 function speak8(text){
   if(!voiceOn)return;
@@ -490,7 +486,7 @@ function add8(f,r){
  if(Number.isFinite(r.vertical_velocity))f.down=Math.max(f.down??0,-r.vertical_velocity);
 }
 function capture8(r){
- if(!flight||r.mission_time<flight.end||r.packet<flight.packet){flight=freshStats(r,mode);said=''}
+ if(!flight||r.mission_time<flight.end||r.packet<flight.packet){flight=freshStats(r,mode)}
  const landing=flight.state!=='LANDED'&&r.flight_state==='LANDED';
  add8(flight,r);
  if(landing){summary={...flight,when:new Date().toISOString()};review8()}
@@ -500,7 +496,7 @@ function update8(){
  const lost=mode==="usbLost"||live&&(['stale','usbStale'].includes(statusKey)||!!f&&(statusKey==='offline'||age>(mode==='firebase'?10:4)));
  const ok=!!f&&live&&good8()&&!lost&&age<=(mode==='firebase'?10:4)&&(mode!=='firebase'||(Number.isFinite(last?.updatedAt)&&Math.abs(Date.now()-last.updatedAt)<10000));
  $('banner8').hidden=!lost;put8('banner8',lost?tr('lost8'):'');
- if(lost&&!alarm){speak8(tr('lost8'));said=''}alarm=lost;
+ if(lost&&!alarm){speak8(tr('lost8'))}alarm=lost;
  $('hint8').hidden=!!f||live||viewer;
  $('endReplay').hidden=mode!=='replay';
  $('judge').disabled=mode==='simulation'||mode==='simEnded';
@@ -512,14 +508,9 @@ function update8(){
  const phase=state==='LANDED'?3:state==='DESCENDING'?2:state==='ASCENDING'?1:0;
  $('explain').hidden=!judgeOn;
  if(judgeOn)put8('explain',tr(phase===3?'demoLand':phase===2?'demoDown':'demoUp'));
- const readable=validReading();
- if(readable&&mode!=='simEnded'){
-  const changed=state&&state!==said;
-  const phaseText=changed?(judgeOn?$('explain').textContent:tr(state)):'';
-  if(changed)said=state;
-  if(voiceOn&&last!==spokenFrame&&(changed||(Date.now()>=nextReading&&!window.speechSynthesis?.speaking))){
-   readValues(!spokenFrame,phaseText);
-  }
+ if(voiceOn&&mode!=='simEnded'&&validReading()&&last!==spokenFrame&&
+    Date.now()>=nextReading&&!window.speechSynthesis?.speaking){
+  readValues(!spokenFrame);
  }
  const span=f?f.packet-f.first+1:0;
  $('qualityBox').innerHTML=paired(tr('packet8'),f?f.n+' / '+span+' · '+Math.min(100,Math.round(f.n/span*100))+'%':'—')+
@@ -628,7 +619,7 @@ function init8(){
   voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));
   if(!voiceOn){spokenFrame=null;window.speechSynthesis?.cancel();return}
   feedback(tr('readEvery'));
-  if(validReading())readValues(true,flight.state?tr(flight.state):'');
+  if(validReading())readValues(true);
   else speak8(alarm?tr('lost8'):tr('readEvery'));
  };
  $('openSummary').onclick=()=>navigate('review');
