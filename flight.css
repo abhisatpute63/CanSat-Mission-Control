@@ -93,3 +93,11 @@ nav button.active{color:var(--accent)}
 #simReset:enabled{color:var(--accent)}
 #guideTop button[aria-pressed=true]{border-color:var(--ok8);color:var(--ok8)}
 #menu8:focus-visible,#links8 summary:focus-visible{outline:2px solid var(--accent)}
+#about .leader8{gap:clamp(18px,3vw,42px);padding:clamp(18px,3vw,38px);background:linear-gradient(110deg,var(--tint),var(--panel) 65%)}
+.portrait8{flex:none;width:148px;aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--accent);border-radius:50%;background:var(--bg);color:var(--accent);font:700 36px var(--mono);box-shadow:0 0 0 6px var(--panel),0 0 0 7px var(--line);overflow:hidden}
+.portrait8 img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
+.role8{font:700 13px system-ui;text-transform:uppercase;letter-spacing:1.6px;color:var(--warn)}
+#about .profile8 h2{margin:6px 0;border:0;padding:0;font:700 clamp(22px,3vw,35px)/1.2 system-ui}
+.profile8 strong{color:var(--accent)}
+#about .profile8 p{margin:10px 0 0;max-width:70ch}
+@media(max-width:920px){#about .leader8{align-items:center;text-align:center}.portrait8{width:112px;font-size:28px}}
