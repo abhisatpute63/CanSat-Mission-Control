@@ -5,7 +5,7 @@ const dict={
  title:['Mission control','मिशन नियंत्रण','मोहिम नियंत्रण'],subtitle:['Atmospheric research • Telemetry station','वायुमंडलीय अनुसंधान • टेलीमेट्री केंद्र','वातावरणीय संशोधन • टेलिमेट्री केंद्र'],connect:['Connect','जोड़ें','जोडा'],disconnect:['Disconnect','कनेक्शन हटाएँ','जोडणी तोडा'],sim:['Simulation','सिमुलेशन','अनुकरण'],orientation:['3D orientation','त्रिआयामी अभिविन्यास','त्रिमितीय अभिमुखता'],horizon:['Artificial horizon','कृत्रिम क्षितिज','कृत्रिम क्षितिज'],health:['Sensor health','सेंसर स्थिति','सेन्सर स्थिती'],recording:['Mission recording','मिशन रिकॉर्डिंग','मोहिम नोंदणी'],record:['Record','रिकॉर्ड करें','नोंद सुरू'],stop:['Stop','रोकें','थांबवा'],csv:['Export CSV','CSV डाउनलोड','CSV डाउनलोड'],footer:['Local telemetry • Estimated attitude • Simulation is synthetic','स्थानीय टेलीमेट्री • अनुमानित अभिविन्यास • कृत्रिम डेटा','स्थानिक टेलिमेट्री • अंदाजित अभिमुखता • कृत्रिम डेटा'],offline:['Disconnected','डिस्कनेक्टेड','जोडणी नाही'],connecting:['Connecting','जुड़ रहा है','जोडणी सुरू'],live:['Connected','कनेक्टेड','जोडणी झाली'],simulation:['SIMULATION • Synthetic data','सिमुलेशन • कृत्रिम डेटा','अनुकरण • कृत्रिम डेटा'],stale:['Stale telemetry','पुराना डेटा','जुना डेटा'],error:['Connection failed. Check URL, network and browser permissions.','कनेक्शन विफल। URL, नेटवर्क और ब्राउज़र अनुमति जाँचें।','जोडणी अयशस्वी. URL, नेटवर्क आणि ब्राउझर परवानगी तपासा.'],mixed:['HTTPS hosting may block local HTTP. Use local hosting or an HTTPS bridge.','HTTPS स्थानीय HTTP को रोक सकता है। स्थानीय होस्टिंग या HTTPS ब्रिज उपयोग करें।','HTTPS स्थानिक HTTP रोखू शकते. स्थानिक होस्टिंग किंवा HTTPS ब्रिज वापरा.'],invalid:['Enter a valid HTTP(S) URL.','सही HTTP(S) URL डालें।','योग्य HTTP(S) URL द्या.'],ok:['OK','ठीक','ठीक'],bad:['ERROR','त्रुटि','त्रुटी'],READY:['READY','तैयार','तयार'],ASCENDING:['ASCENDING','ऊपर जा रहा','वर जात आहे'],DESCENDING:['DESCENDING','नीचे आ रहा','खाली येत आहे'],LANDED:['LANDED','उतर गया','उतरले'],STATIONARY:['STATIONARY','स्थिर','स्थिर'],'SENSOR ERROR':['SENSOR ERROR','सेंसर त्रुटि','सेन्सर त्रुटी']};
 Object.assign(dict,{
  overview:['Overview','अवलोकन','आढावा'],atmosphere:['Atmospheric data','वायुमंडलीय डेटा','वातावरणीय डेटा'],motion:['Motion analysis','गति विश्लेषण','गती विश्लेषण'],logs:['Mission logs','मिशन लॉग','मोहिम नोंदी'],settings:['Settings','सेटिंग्स','सेटिंग्ज'],theme:['Switch theme','थीम बदलें','थीम बदला'],alerts:['Warnings','चेतावनियाँ','इशारे'],connection:['Connection settings','कनेक्शन सेटिंग्स','जोडणी सेटिंग्ज'],endpointLabel:['Telemetry URL','टेलीमेट्री URL','टेलिमेट्री URL'],retryLabel:['Automatic reconnection','स्वचालित पुनः कनेक्शन','स्वयंचलित पुनर्जोडणी'],heightLabel:['Peak altitude (m)','अधिकतम ऊँचाई (m)','कमाल उंची (m)'],speedLabel:['Descent speed (m/s)','अवरोहण गति (m/s)','उतरण्याचा वेग (m/s)'],durationLabel:['Mission duration (s)','मिशन अवधि (s)','मोहिम कालावधी (s)'],simHelp:['Duration must exceed altitude divided by descent speed.','अवधि ऊँचाई / अवरोहण गति से अधिक होनी चाहिए।','कालावधी उंची / उतरण्याचा वेग यापेक्षा जास्त हवा.'],packetLabel:['Packet','पैकेट','पॅकेट'],timeLabel:['Time (s)','समय (s)','वेळ (s)'],altLabel:['Altitude (m)','ऊँचाई (m)','उंची (m)'],sourceLabel:['Source','स्रोत','स्रोत'],zoom:['Zoom','ज़ूम','झूम'],full:['Fullscreen','पूर्ण स्क्रीन','पूर्ण स्क्रीन'],latest:['Latest','नवीनतम','नवीनतम'],weak:['Weak Wi-Fi signal','कमज़ोर Wi-Fi सिग्नल','कमकुवत Wi-Fi सिग्नल'],abnormal:['Abnormal sensor reading','असामान्य सेंसर रीडिंग','असामान्य सेन्सर मूल्य'],clear:['No active warnings','कोई चेतावनी नहीं','सक्रिय इशारे नाहीत'],failed:['Sensor failure','सेंसर विफल','सेन्सर बिघाड']});
-let page='overview', events=[], activeWarnings=[], profile={height:300,speed:8.6,duration:60};const pages=['overview','atmosphere','motion','logs','settings'];const views=Array.from({length:8},()=>({zoom:1,offset:0}));
+let page='overview', events=[], activeWarnings=[], profile={height:300,speed:8.6,duration:60};const pages=['overview','atmosphere','motion','logs','review','about','settings'];const views=Array.from({length:8},()=>({zoom:1,offset:0}));
 // Store each view separately. No credentials or telemetry go into browser storage.
 const offsets = {};
 let restoring = true;
@@ -45,7 +45,7 @@ function nav() {
     for (const p of pages) {
       const b = document.createElement('button');
       b.dataset.page = p;
-      b.onclick = () => navigate(p);
+      b.onclick = () => {navigate(p);closeMenu8()};
       $('nav').append(b);
     }
   }
@@ -154,7 +154,7 @@ const labels=[['Altitude','ऊँचाई','उंची'],['Velocity','गत�
 const units=['m','m/s','°C','hPa','%','m/s²','°/s','°'];const plot = j => 'var(--plot-'+j+')';
 let lang=0,mode='offline',statusKey='offline',noticeKey='',generation=0,timer,controller,history=[],rows=[],recording=false,last=null,fresh=0,simStart=0,peak=0;
 const tr=k=>dict[k]?.[lang]??k;
-function displayStatus(k){syncControls();statusKey=k;modelStatus();if($('status').textContent!==tr(k))$('status').textContent=tr(k);$('status').className=['cloudLive','live','usbLive'].includes(k)?'live':['simulation','simEnded','simDone'].includes(k)?'sim':'';}
+function displayStatus(k){syncControls();statusKey=k;modelStatus();update8();if($('status').textContent!==tr(k))$('status').textContent=tr(k);$('status').className=['cloudLive','live','usbLive'].includes(k)?'live':['simulation','simEnded','simDone'].includes(k)?'sim':'';}
 function notice(k=''){noticeKey=k;$('notice').textContent=k?tr(k):'';}
 const symbols = {
   overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -225,7 +225,7 @@ function modelStatus(){
     ? tr('noAttitude') : tr(statusKey);
   $('modelSource').textContent=source;
   $('modelSource').dataset.state=statusKey;
-  $('modelConnect').hidden=mode==='firebase' && statusKey!=='offline';
+
 }
 function attitude(r) {
   const angles = [r.roll,r.pitch,r.yaw];
@@ -240,7 +240,7 @@ function attitude(r) {
   $('cube').style.transform='rotateY('+yaw+'deg) rotateX('+pitch+'deg) rotateZ('+roll+'deg)';
   $('world').style.transform='rotate('+(-roll)+'deg) translateY('+Math.max(-90,Math.min(90,r.pitch))+'px)';
 }
-$('modelConnect').onclick=()=>$('cloudButton').click();
+
 Object.assign(dict,{
   missionData:['Flight telemetry','उड़ान डेटा','उड्डाण डेटा'],
   noAttitude:['IMU data unavailable','IMU डेटा उपलब्ध नहीं','IMU डेटा उपलब्ध नाही'],
@@ -256,7 +256,7 @@ instruments(last || {});
 const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button aria-label="${labels[i][lang]} · ${tr('zoom')} +" data-z="${i}">${tr('zoom')} +</button><button aria-label="${labels[i][lang]} · ${tr('zoom')} −" data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${labels[i][lang]} · ${tr('timeLabel')}"><button aria-label="${labels[i][lang]} · ${tr('full')}" data-full="${i}">${tr('full')}</button></div><canvas aria-label="${labels[i][lang]} (${units[i]})" id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${plot(j)}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw();feedback(labels[i][lang]+' · '+views[i].zoom+'×')}}});}
 function show(r){for(const [k] of metrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);attitude(r);}
 function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='12px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=getComputedStyle(c).getPropertyValue("--plot-"+j).trim();ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
-function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();}
+function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];capture8(r);last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();update8();}
 Object.assign(dict,{
   usb:['USB serial','USB सीरियल','USB सीरियल'],
   usbLive:['USB • Live','USB • लाइव','USB • थेट'],
@@ -352,7 +352,7 @@ async function readCable(session,g){
     if(g===generation){
       cable=null;
       clearTimeout(timer);
-      mode='offline';
+      mode=flight?'usbLost':'offline';
       displayStatus('offline');
       notice('usbError');
     }
@@ -369,7 +369,7 @@ $('usb').onclick=async()=>{
     return;
   }
   if(current!==generation)return;
-  const g=reset('usb');
+  const g=reset('usb');navigate('overview');
   displayStatus('usbWaiting');
   notice('usbHint');
   cable={port};
@@ -377,14 +377,276 @@ $('usb').onclick=async()=>{
 };
 window.addEventListener('pagehide',()=>{if(cable)$('disconnect').onclick()});
 
-function reset(next){releaseCable();pose=null;generation++;clearTimeout(timer);controller?.abort();mode=next;activeWarnings=[];renderLogs();history=[];last=null;fresh=0;build();$('cube').style.transform='';$('world').style.transform='';notice();return generation;}
+function reset(next){clear8(next);releaseCable();pose=null;generation++;clearTimeout(timer);controller?.abort();mode=next;activeWarnings=[];renderLogs();history=[];last=null;fresh=0;build();$('cube').style.transform='';$('world').style.transform='';notice();return generation;}
 async function poll(g,url){controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),3000);try{const res=await fetch(url,{cache:'no-store',signal:controller.signal});if(!res.ok)throw Error();const r=await res.json();if(g!==generation)return;if(!Number.isFinite(r.packet)||!Number.isFinite(r.mission_time))throw Error();accept(r);displayStatus(Date.now()-fresh<3500?'live':'stale');notice();}catch(e){if(g===generation){displayStatus('offline');notice('error');}}finally{clearTimeout(timeout);if(g===generation&&(statusKey!=='offline'||$('retry').checked))timer=setTimeout(()=>poll(g,url),1000);}}
-$('connect').onclick=()=>{let u;try{u=new URL($('endpoint').value);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{notice('invalid');return}const g=reset('live');displayStatus('connecting');if(location.protocol==='https:'&&u.protocol==='http:'){displayStatus('offline');notice('mixed');return}poll(g,u.href);};
+$('connect').onclick=()=>{let u;try{u=new URL($('endpoint').value);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{notice('invalid');return}const g=reset('live');navigate('overview');displayStatus('connecting');if(location.protocol==='https:'&&u.protocol==='http:'){displayStatus('offline');notice('mixed');return}poll(g,u.href);};
 $('disconnect').onclick=()=>{reset('offline');displayStatus('offline');feedback(tr('offline'));};
 function simulate(g){if(g!==generation)return;const t=Math.min((Date.now()-simStart)/1000,profile.duration),phase=t,ascent=profile.duration-profile.height/profile.speed,alt=phase<ascent?phase*profile.height/ascent:Math.max(0,profile.height-(phase-ascent)*profile.speed),v=phase<ascent?profile.height/ascent:phase<profile.duration?-profile.speed:0;peak=Math.max(peak,alt);const ax=Math.sin(t)*.8,ay=Math.cos(t*.7)*.6,az=9.81+Math.sin(t*2)*.3;accept({packet:Math.floor(t),mission_time:t,flight_state:phase<ascent?'ASCENDING':phase<profile.duration?'DESCENDING':'LANDED',temperature:27-alt*.0065,dht_temperature:26-alt*.0065,humidity:61+Math.sin(t/8)*3,pressure:943.74*Math.pow(1-alt/44330,1/.1903),raw_altitude:alt+Math.sin(t*3)*.4,altitude:alt,max_altitude:peak,vertical_velocity:v,accel_x:ax,accel_y:ay,accel_z:az,total_acceleration:Math.hypot(ax,ay,az),max_acceleration:10.5,gyro_x:Math.cos(t)*10,gyro_y:Math.sin(t)*8,gyro_z:5,roll:Math.sin(t)*20,pitch:Math.cos(t*.7)*12,yaw:(t*5)%360,bmp_status:true,mpu_status:true,dht_status:true,wifi_connected:false,wifi_rssi:null,ip_address:'SIMULATION'});if(t<profile.duration)timer=setTimeout(()=>simulate(g),1000);else finishSimulation('simDone');}
-$('sim').onclick=()=>{if(mode==='simEnded')return;if(mode==='simulation'){finishSimulation('simEnded');return}profile={height:+$('height').value,speed:+$('speed').value,duration:+$('duration').value};if(!['height','speed','duration'].every(k=>$(k).checkValidity())||!Object.values(profile).every(v=>Number.isFinite(v)&&v>0)||profile.duration<=profile.height/profile.speed){notice('simHelp');navigate('settings');return}const g=reset('simulation');displayStatus('simulation');simStart=Date.now();peak=0;simulate(g);feedback(tr('simulation'));};
-$('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))],esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='MiniSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('lang').onchange=()=>{lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
+$('sim').onclick=()=>{if(mode==='simEnded'||viewer)return;if(mode==='simulation'){finishSimulation('simEnded');return}profile={height:+$('height').value,speed:+$('speed').value,duration:+$('duration').value};if(!['height','speed','duration'].every(k=>$(k).checkValidity())||!Object.values(profile).every(v=>Number.isFinite(v)&&v>0)||profile.duration<=profile.height/profile.speed){notice('simHelp');navigate('settings');return}const g=reset('simulation');navigate('overview');displayStatus('simulation');simStart=Date.now();peak=0;simulate(g);feedback(tr('simulation'));};
+$('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k)),esc=v=>'"'+String(typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'"+v:v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='MiniSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+// Flight tools share the existing source generation and recording lifecycle.
+const words8={
+ mapLabel:'Show basemap|नक्शा दिखाएँ|नकाशा दाखवा',hideMap:'Hide basemap|नक्शा छिपाएँ|नकाशा लपवा',readerExit:'Sign out|साइन आउट|साइन आउट',
+local8:'Local Wi-Fi|स्थानीय वाई-फाई|स्थानिक वाय-फाय',
+review:'Flight review|उड़ान समीक्षा|उड्डाण आढावा',about:'About|परिचय|परिचय',
+summary:'Landing summary|लैंडिंग सारांश|लँडिंग सारांश',reportBtn:'Print / Save PDF|प्रिंट / PDF सहेजें|प्रिंट / PDF जतन करा',
+csvHint:'Load one saved flight to replay, or two to compare. Use one mission per CSV.|रीप्ले के लिए एक उड़ान या तुलना के लिए दो फ़ाइलें चुनें। हर CSV में एक उड़ान रखें।|रिप्लेसाठी एक किंवा तुलनेसाठी दोन फाइल निवडा. प्रत्येक CSV मध्ये एक उड्डाण ठेवा.',
+fileA:'Flight A · CSV|उड़ान A · CSV|उड्डाण A · CSV',fileB:'Flight B · CSV|उड़ान B · CSV|उड्डाण B · CSV',
+replay:'CSV replay|CSV रीप्ले|CSV रिप्ले',play:'Replay A|A चलाएँ|A चालवा',endReplay:'Exit replay|रीप्ले बंद करें|रिप्ले बंद करा',
+comparison:'Flight comparison|उड़ान तुलना|उड्डाण तुलना',invalid8:'Check CSV format, packet numbers and increasing mission times (max 10 MB).|CSV प्रारूप, पैकेट और बढ़ता समय जाँचें (10 MB तक)।|CSV स्वरूप, पॅकेट आणि वाढता वेळ तपासा (10 MB पर्यंत).',
+field:'Field access|मैदानी उपयोग|मैदानी वापर',offlineInfo:'Open online once and wait for offline readiness. Reopen the same URL for simulation, saved flights or USB. Firebase needs internet.|पहले ऑनलाइन खोलें। ऑफलाइन तैयारी के बाद इसी लिंक पर सिमुलेशन, CSV और USB चलेंगे। Firebase के लिए इंटरनेट चाहिए।|प्रथम ऑनलाइन उघडा. तयारीनंतर याच लिंकवर सिम्युलेशन, CSV आणि USB ऑफलाइन चालतील. Firebase साठी इंटरनेट हवे.',
+share:'Copy viewer link|दर्शक लिंक कॉपी करें|प्रेक्षक लिंक कॉपी करा',readerInfo:'Viewers sign in with a Firebase reader account. Never share the device password.|दर्शक Firebase रीडर खाते से लॉग इन करें। डिवाइस पासवर्ड साझा न करें।|प्रेक्षकांनी Firebase वाचक खाते वापरावे. उपकरणाचा पासवर्ड देऊ नका.',
+aboutInfo:'The ESP32 combines BMP280 pressure and temperature, DHT11 humidity and temperature, and MPU6500 motion to estimate height and orientation.|ESP32, BMP280 के दबाव और तापमान, DHT11 की आर्द्रता और तापमान और MPU6500 की गति से ऊँचाई और रुख का अनुमान लगाता है।|ESP32, BMP280 चा दाब व तापमान, DHT11 ची आर्द्रता व तापमान आणि MPU6500 ची गती वापरून उंची व दिशा मोजतो.',
+aboutPins:'I²C · SDA 21 / SCL 22 · DHT11 GPIO 27 · USB 115200 baud|I²C · SDA 21 / SCL 22 · DHT11 GPIO 27 · USB 115200 बॉड|I²C · SDA 21 / SCL 22 · DHT11 GPIO 27 · USB 115200 बॉड',
+hint8:'Press Start simulation to see a demo flight|डेमो उड़ान देखने के लिए सिमुलेशन शुरू करें|नमुना उड्डाण पाहण्यासाठी अनुकरण सुरू करा',
+judge:'Judge mode|निर्णायक मोड|परीक्षक मोड',voice:'Voice alerts|आवाज़ से अलर्ट|आवाज सूचना',offline8:'Offline|ऑफलाइन|ऑफलाइन',
+launch:'Launch|प्रक्षेपण|प्रक्षेपण',quality:'Data quality|डेटा गुणवत्ता|डेटा गुणवत्ता',prelaunch:'Pre-launch check|प्रक्षेपण जाँच|प्रक्षेपण तपासणी',
+scope8:'Telemetry only. Confirm battery, mounting and recovery separately.|केवल डेटा की जाँच। बैटरी, माउंट और रिकवरी अलग से जाँचें।|केवळ डेटाची तपासणी. बॅटरी, जोडणी व पुनर्प्राप्ती स्वतंत्र तपासा.',
+gps8:'GPS track & drift|GPS मार्ग और बहाव|GPS मार्ग व विचलन',osm:'Open map ↗|नक्शा खोलें ↗|नकाशा उघडा ↗',
+noFix:'No GPS fix. A GPS receiver and latitude / longitude are required.|GPS उपलब्ध नहीं। GPS रिसीवर, अक्षांश और देशांतर चाहिए।|GPS उपलब्ध नाही. GPS रिसीव्हर, अक्षांश व रेखांश आवश्यक.',
+drift:'Descent drift proxy, m/s · wind and canopy combined|उतरते समय बहाव, m/s · हवा और पैराशूट|उतरताना विचलन, m/s · वारा आणि पॅराशूट',
+lost8:'Signal lost • readings frozen|सिग्नल खो गया • डेटा रुका|सिग्नल गेला • डेटा थांबला',
+age8:'Last reading|अंतिम डेटा|शेवटचा डेटा',packet8:'Packets received|मिले पैकेट|मिळालेली पॅकेट',fresh8:'Fresh live data|नया लाइव डेटा|ताजा थेट डेटा',ready8:'Flight state READY|उड़ान तैयार|उड्डाण तयार',
+noData:'Waiting for a flight|उड़ान की प्रतीक्षा|उड्डाणाची प्रतीक्षा',speakFail:'Voice unavailable for this language|इस भाषा की आवाज़ उपलब्ध नहीं|या भाषेचा आवाज उपलब्ध नाही',
+demoUp:'Ascent • Watch altitude increase. The cube follows estimated roll, pitch and yaw.|चढ़ाई • ऊँचाई बढ़ती है और मॉडल तीन कोणों के अनुसार घूमता है।|चढ • उंची वाढते व मॉडेल तीन कोनांनुसार फिरते.',
+demoDown:'Descent • Vertical velocity turns negative as the parachute slows the fall.|अवरोह • पैराशूट के साथ नीचे आते समय वेग ऋणात्मक होता है।|उतार • पॅराशूटने खाली येताना वेग ऋण होतो.',
+demoLand:'Landed • Open the summary to review the simulated flight.|लैंडिंग • डेमो का सारांश खोलें।|लँडिंग • उड्डाणाचा सारांश उघडा.',
+cacheYes:'Offline files ready|ऑफलाइन फ़ाइलें तैयार|ऑफलाइन फाइल तयार',cacheNo:'Offline files unavailable|ऑफलाइन फ़ाइलें नहीं मिलीं|ऑफलाइन फाइल उपलब्ध नाहीत',
+copied8:'Link copied|लिंक कॉपी हुई|लिंक कॉपी झाली',viewer8:'Live viewer|लाइव दर्शक|थेट प्रेक्षक',elapsed8:'Observed time|देखा गया समय|नोंदवलेला वेळ',peak8:'Peak altitude|अधिकतम ऊँचाई|कमाल उंची',rate8:'Fastest descent|अधिकतम अवरोह गति|कमाल उतरण्याचा वेग',samples8:'Readings|रीडिंग|नोंदी',ended8:'Replay complete|रीप्ले पूरा|रिप्ले पूर्ण',menu8:'Menu|मेनू|मेनू',waiting8:'Preparing offline files…|ऑफलाइन तैयारी…|ऑफलाइन तयारी…'
+};
+for(const [k,v] of Object.entries(words8))dict[k]=v.split('|');
+const viewer=new URLSearchParams(location.search).get('view')==='live';
+let mapShown=false,mapCenter=null,flight=null,summary=null,voiceOn=false,judgeOn=false,alarm=false,said='',cacheKey='waiting8',files8=[null,null],fileGen=[0,0],demoRequest=false;
+const put8=(id,value)=>{$(id).textContent=value};
+const num8=(v,u='')=>Number.isFinite(v)?v.toFixed(2)+u:'—';
+const paired=(k,v)=>'<div class="pair8"><span>'+k+'</span><b>'+v+'</b></div>';
+const live8=()=>['live','usb','firebase'].includes(mode);
+const good8=()=>['live','usbLive','cloudLive'].includes(statusKey);
+function closeMenu8(){
+  $('menu8').setAttribute('aria-expanded','false');
+  $('nav').classList.remove('open8');
+}
+function clear8(next){
+  flight=null;alarm=false;said='';judgeOn=next==='simulation'&&demoRequest;demoRequest=false;
+  if(voiceOn)window.speechSynthesis?.cancel();
+  $('links8').open=false;
+  mapShown=false;hideBase();$('osm').hidden=true;
+  $('track8').setAttribute('hidden','');
+}
+function speak8(text){
+  if(!voiceOn)return;
+  const synth=window.speechSynthesis;
+  if(!synth||!window.SpeechSynthesisUtterance){feedback(tr('speakFail'));return}
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=['en-IN','hi-IN','mr-IN'][lang];
+  const voices=synth.getVoices();
+  const v=voices.find(x=>x.lang===u.lang)||voices.find(x=>x.lang.startsWith(u.lang.slice(0,2)));
+  if(!v&&voices.length){feedback(tr('speakFail'));return}
+  if(v)u.voice=v;
+  u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))feedback(tr('speakFail'))};
+  synth.cancel();synth.speak(u);
+}
+function freshStats(r,source){
+ return {source,start:r.mission_time,end:r.mission_time,first:r.packet,packet:r.packet,n:0,peak:null,down:null,state:'',track:[],descent:null,fix:false,drift:null};
+}
+function add8(f,r){
+ f.end=r.mission_time;f.packet=r.packet;f.n++;
+ f.state=['ASCENDING','DESCENDING','LANDED','STATIONARY','READY','SENSOR ERROR'].includes(r.flight_state)?r.flight_state:'';
+ for(const v of [r.altitude,r.max_altitude])if(Number.isFinite(v))f.peak=Math.max(f.peak??v,v);
+ if(Number.isFinite(r.vertical_velocity))f.down=Math.max(f.down??0,-r.vertical_velocity);
+}
+function gpsPoint(f,r){
+ const y=r.latitude??r.lat,x=r.longitude??r.lon??r.lng;
+ f.fix=Number.isFinite(y)&&Number.isFinite(x)&&Math.abs(y)<=90&&Math.abs(x)<=180&&![false,0].includes(r.gps_fix);
+ if(!f.fix){f.descent=null;f.drift=null;return}
+ const p={x,y,t:r.mission_time};
+ f.track.push(p);if(f.track.length>500)f.track.shift();
+ if(f.state==='DESCENDING'){
+  f.descent??=p;
+  const a=f.descent,dt=p.t-a.t;
+  if(dt>=3)f.drift=Math.hypot((p.x-a.x)*Math.cos(y*Math.PI/180),p.y-a.y)*111195/dt;
+ }else if(f.state!=='LANDED'){f.descent=null;f.drift=null}
+}
+function capture8(r){
+ if(!flight||r.mission_time<flight.end||r.packet<flight.packet){flight=freshStats(r,mode);said=''}
+ const landing=flight.state!=='LANDED'&&r.flight_state==='LANDED';
+ add8(flight,r);gpsPoint(flight,r);
+ if(landing){summary={...flight,track:[],when:new Date().toISOString()};review8()}
+}
+function hideBase(){
+ mapCenter=null;$('basemap8').hidden=true;
+ if($('basemap8').src)$('basemap8').removeAttribute('src');
+}
+function track8(){
+ const f=flight,svg=$('track8');
+ svg.toggleAttribute('hidden',!f?.fix);$('osm').hidden=!f?.fix;
+ $('mapToggle').hidden=!f?.fix;
+ if(!f?.fix){mapShown=false;hideBase();put8('fix8',tr('noFix'));return}
+ const p=f.track.at(-1);
+ put8('mapToggle',tr(mapShown?'hideMap':'mapLabel'));
+ if(mapShown && (!mapCenter || (Date.now()-mapCenter.time>12000 && (mapCenter.x!==p.x||mapCenter.y!==p.y)))){
+  mapCenter={x:p.x,y:p.y,time:Date.now()};
+  const bbox=[p.x-.005,p.y-.004,p.x+.005,p.y+.004].join(',');
+  $('basemap8').src='https://www.openstreetmap.org/export/embed.html?bbox='+bbox+'&layer=mapnik&marker='+p.y+','+p.x;
+  $('basemap8').hidden=false;
+ }
+ const pts=f.track.map(q=>[(q.x-p.x)*111195*Math.cos(p.y*Math.PI/180),(p.y-q.y)*111195]);
+ const scale=60/Math.max(10,...pts.flat().map(Math.abs));
+ const coords=pts.map(([x,y])=>[160+x*scale,78+y*scale].join(',')).join(' ');
+ svg.innerHTML='<path d="M0 78H320M160 0V156" stroke="currentColor" opacity=".3"/><polyline fill="none" stroke="currentColor" stroke-width="3" points="'+coords+'"/><circle cx="160" cy="78" r="5" fill="#FF7A29"/><text x="6" y="18" fill="currentColor">N ↑</text><text x="6" y="149" fill="currentColor">'+Math.round(60/scale)+' m / 60 px</text>';
+ put8('fix8',p.y.toFixed(5)+', '+p.x.toFixed(5)+' • '+tr('drift')+' '+num8(f.drift));
+ $('osm').href='https://www.openstreetmap.org/?mlat='+p.y+'&mlon='+p.x+'#map=17/'+p.y+'/'+p.x;
+}
+function update8(){
+ const f=flight,state=f?.state,live=live8(),age=f?(Date.now()-fresh)/1000:0;
+ const lost=mode==="usbLost"||live&&(['stale','usbStale'].includes(statusKey)||!!f&&(statusKey==='offline'||age>(mode==='firebase'?10:4)));
+ const ok=!!f&&live&&good8()&&!lost&&age<=(mode==='firebase'?10:4)&&(mode!=='firebase'||(Number.isFinite(last?.updatedAt)&&Math.abs(Date.now()-last.updatedAt)<10000));
+ $('banner8').hidden=!lost;put8('banner8',lost?tr('lost8'):'');
+ if(lost&&!alarm){speak8(tr('lost8'));said=''}alarm=lost;
+ $('hint8').hidden=!!f||live||viewer;
+ $('endReplay').hidden=mode!=='replay';
+ $('judge').disabled=mode==='simulation'||mode==='simEnded';
+ $('disconnect').hidden=mode==='offline'||mode==='simReady'||mode==='simEnded'||mode==='simulation';
+ $('links8').hidden=viewer;
+ $('exitViewer').hidden=!viewer||mode!=='firebase';
+ $('landed8').hidden=state!=='LANDED';
+ if(state==='LANDED')put8('quick',tr('peak8')+' '+num8(f.peak,' m'));
+ const phase=state==='LANDED'?3:state==='DESCENDING'?2:state==='ASCENDING'?1:0;
+ const percent=phase===3?100:phase===2?67+32*Math.max(0,Math.min(1,1-(last?.altitude||0)/(f.peak||1))):phase===1?33+((mode==='simulation'||mode==='simEnded')?32*Math.min(1,(last?.altitude||0)/profile.height):0):0;
+ $('journey').value=percent;
+ [...$('phaseSteps').children].forEach((el,i)=>el.classList.toggle('current8',i===phase&&!!f));
+ $('explain').hidden=!judgeOn;
+ if(judgeOn)put8('explain',tr(phase===3?'demoLand':phase===2?'demoDown':'demoUp'));
+ if(state&&state!==said&&(ok||mode==='simulation'||mode==='replay')){
+  said=state;speak8(judgeOn?$('explain').textContent:tr(state));
+ }
+ const span=f?f.packet-f.first+1:0;
+ $('qualityBox').innerHTML=paired(tr('packet8'),f?f.n+' / '+span+' · '+Math.min(100,Math.round(f.n/span*100))+'%':'—')+
+ paired(tr('age8'),f&&live?Math.round(age)+' s':'—')+paired('Wi-Fi',num8(last?.wifi_rssi,' dBm'));
+ const tests=[[tr('fresh8'),ok],[tr('ready8'),state==='READY'],['BMP280',last?.bmp_status===true&&Number.isFinite(last.pressure)],['MPU6500',last?.mpu_status===true&&[last.roll,last.pitch,last.yaw].every(Number.isFinite)],['DHT11',last?.dht_status===true&&Number.isFinite(last.humidity)]];
+ const go=tests.every(a=>a[1])&&!activeWarnings.some(([n])=>mode!=='usb'||n!=='Wi-Fi');
+ put8('verdict',go?'GO':'NO-GO');$('verdict').classList.toggle('pass8',go);
+ $('checks').innerHTML=tests.map(([k,v])=>paired(k,v?'✓':'—')).join('');
+ track8();
+}
+function stats8(f){
+ return [num8(f.end-f.start,' s'),num8(f.peak,' m'),num8(f.down,' m/s'),String(f.n)];
+}
+function review8(){
+ const keys=['elapsed8','peak8','rate8','samples8'];
+ $('reportBtn').disabled=!summary;
+ const s=summary;
+ const markup=s?'<p>'+tr('LANDED')+' · '+s.source.toUpperCase()+' · '+s.when.slice(0,19).replace('T',' ')+' UTC</p>'+stats8(s).map((v,i)=>paired(tr(keys[i]),v)).join(''):tr('noData');
+ $('summaryBox').innerHTML=markup;
+ $('paper').innerHTML='<h1>MiniSat / CS-01</h1><h2>'+tr('summary')+'</h2>'+markup+'<p>Abhijeet Krishnat Satpute · CanSat Team</p>';
+ $('compareBox').innerHTML=files8.some(Boolean)?'<div class="cmp"><strong>CS-01</strong><strong>A</strong><strong>B</strong>'+
+ keys.map((k,i)=>'<span>'+tr(k)+'</span>'+files8.map(x=>'<b>'+(x?stats8(x.stats)[i]:'—')+'</b>').join('')).join('')+'</div>':tr('csvHint');
+ $('replayBtn').disabled=!files8[0];
+}
+function parse8(text){
+ // A single CSV mission, including quoted fields from the dashboard exporter.
+ function split(line){
+  let quoted=false,value='',out=[];
+  for(let i=0;i<line.length;i++){
+   const c=line[i];
+   if(c==='"'){
+    if(quoted&&line[i+1]==='"'){i++;value+='"'}else quoted=!quoted;
+   }else if(c===','&&!quoted){out.push(value.trim());value=''}else value+=c;
+  }
+  if(quoted)throw Error();
+  return [...out,value.trim()];
+ }
+ const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+ const keys=split(lines.shift()),valid=new Set([...metrics.map(m=>m[0]),...configs.flat(),'latitude','longitude','lat','lng','lon','gps_fix','bmp_status','mpu_status','dht_status','wifi_connected']);
+ if(!lines.length||lines.length>60000||new Set(keys).size!==keys.length||!keys.includes('mission_time')||!keys.includes('packet'))throw Error();
+ let stats,firstSource;
+ const frames=lines.map(line=>{
+  const cells=split(line),r={};
+  if(cells.length!==keys.length)throw Error();
+  keys.forEach((k,i)=>{
+   const v=cells[i];
+   if(k==='source'){firstSource??=v;if(firstSource!==v)throw Error()}
+   if(!valid.has(k)||!v)return;
+   if(k==='flight_state'){if(!['ASCENDING','DESCENDING','READY','STATIONARY','LANDED','SENSOR ERROR'].includes(v))throw Error();r[k]=v}
+   else if(v==='true'||v==='false')r[k]=v==='true';
+   else if(Number.isFinite(Number(v)))r[k]=Number(v);
+  });
+  if(!Number.isInteger(r.packet)||r.packet<0||!Number.isFinite(r.mission_time)||r.mission_time<0||r.mission_time>604800)throw Error();
+  if(stats&&(r.mission_time<=stats.end||r.packet<=stats.packet))throw Error();
+  stats??=freshStats(r,'replay');add8(stats,r);
+  return r;
+ });
+ return {stats,frames};
+}
+async function load8(index,file){
+ const request=++fileGen[index];
+ files8[index]=null;review8();put8('importStatus','');
+ if(!file)return;
+ try{
+  if(file.size>10000000)throw Error();
+  const text=await file.text();if(fileGen[index]!==request)return;
+  files8[index]=parse8(text);review8();
+ }catch{if(fileGen[index]===request)put8('importStatus',tr('invalid8'))}
+}
+function replay8(){
+ if(!files8[0]||viewer)return;
+ const frames=files8[0].frames,speed=parseFloat($('pace').value)||1;
+ const g=reset('replay');
+ displayStatus('replay');navigate('overview');
+ const started=Date.now();
+ let i=0;
+ function next(){
+  if(g!==generation)return;
+  accept(frames[i++]);
+  if(i===frames.length){displayStatus('ended8');return}
+  const due=(frames[i].mission_time-frames[0].mission_time)*1000/speed;
+  timer=setTimeout(next,Math.max(0,due-(Date.now()-started)));
+ }
+ next();
+}
+function translate8(){
+ review8();update8();put8('cacheState',tr(cacheKey));$('menu8').setAttribute('aria-label',tr('menu8'));
+ if(viewer)put8('hint8',tr('viewer8'));
+}
+function init8(){
+ document.documentElement.classList.toggle('viewer8',viewer);
+ if(viewer){page='settings';nav();$('account').focus();$('hint8').hidden=false;put8('hint8',tr('viewer8'))}
+ $('exitViewer').onclick=()=>{$('disconnect').onclick();$('account').value='';navigate('settings')};
+ $('mapToggle').onclick=()=>{mapShown=!mapShown;if(!mapShown)hideBase();track8()};
+ $('menu8').onclick=()=>{
+  const open=$('menu8').getAttribute('aria-expanded')!=='true';
+  $('menu8').setAttribute('aria-expanded',String(open));$('nav').classList.toggle('open8',open)
+ };
+ $('sources8').onclick=()=>{$('links8').open=false};
+ document.addEventListener('click',e=>{if(!e.target.closest('#links8'))$('links8').open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('links8').open=false;closeMenu8()}});
+ $('judge').onclick=()=>{
+  if(viewer||['simulation','simEnded'].includes(mode))return;
+  demoRequest=true;$('sim').onclick();demoRequest=false;
+ };
+ $('voice').onclick=()=>{
+  voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));
+  if(voiceOn)speak8(tr('voice'));else window.speechSynthesis?.cancel()
+ };
+ $('openSummary').onclick=()=>navigate('review');
+ $('reportBtn').onclick=()=>{if(summary)window.print()};
+ $('fileA').onchange=e=>load8(0,e.target.files[0]);
+ $('fileB').onchange=e=>load8(1,e.target.files[0]);
+ $('replayBtn').onclick=replay8;
+ $('endReplay').onclick=()=>{if(mode==='replay'){$('disconnect').onclick();navigate('review')}};
+ const url=new URL('index.html?view=live',location.href||'https://abhisatpute63.github.io/CanSat-Mission-Control/').href;
+ $('shareURL').href=url;put8('shareURL',url);
+ $('share').onclick=async()=>{try{await navigator.clipboard.writeText(url);feedback(tr('copied8'))}catch{$('shareURL').focus()}};
+ function online(){ $('offline8').hidden=globalThis.navigator?.onLine!==false }
+ online();window.addEventListener('online',online);window.addEventListener('offline',online);
+ function ready(key){cacheKey=key;put8('cacheState',tr(key))}
+ if(globalThis.navigator?.serviceWorker&&safeOrigin){
+  navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>ready('cacheYes')).catch(()=>ready('cacheNo'));
+ }else ready('cacheNo');
+ setInterval(()=>{if(live8())update8()},1000);
+}
+
+$('lang').onchange=()=>{lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();translate8();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
 
 // Six equal square faces. The parent still receives the telemetry rotation.
 const faces = [
@@ -593,7 +855,7 @@ $('cloudForm').onsubmit=async e=>{
     $('notice').scrollIntoView({block:'center'});
   }
 };
-$('lang').onchange();
+$('lang').onchange();init8();
 function clock(){ $('utc').textContent=new Date().toISOString().slice(11,19)+' UTC'; }
 clock();
 setInterval(clock,1000);

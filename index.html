@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiniSat | Mission Control V7.3.1</title>
-<link rel="stylesheet" href="style.css?v=731">
-</head>
+<title>MiniSat | Mission Control V8.0.0</title>
+<link rel="stylesheet" href="style.css?v=800">
+<meta name="description" content="Follow MiniSat CS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis.">
+<meta name="theme-color" content="#05080F">
+<meta property="og:type" content="website"><meta property="og:title" content="MiniSat | Mission Control">
+<meta property="og:description" content="Follow MiniSat CS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis."><meta property="og:url" content="https://abhisatpute63.github.io/CanSat-Mission-Control/">
+<meta property="og:image" content="https://abhisatpute63.github.io/CanSat-Mission-Control/preview.jpg"><meta property="og:image:alt" content="MiniSat enclosure, battery and sensor layout">
+<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="flight.css?v=800"></head>
 <body>
 <a class="skip" href="#main" data-t="skip">
 </a>
 <div id="feedback" role="status" aria-atomic="true"></div>
 <aside>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>MINISAT <small>MISSION SYSTEM / 07.3.1</small>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>MINISAT <small>MISSION SYSTEM / 08.0.0</small>
 </div>
-<nav id="nav">
+<button id="menu8" aria-controls="nav" aria-expanded="false">☰</button><nav id="nav">
 </nav>
 <div class="tools"><time id="utc"></time>
 <select id="lang" aria-label="Language">
@@ -29,18 +34,25 @@
 <header class="flightbar"><h1 id="pageTitle"></h1><section class="toolbar">
 <span id="status" role="status">
 </span>
-<button id="cloudButton">Firebase</button>
+<details id="links8"><summary data-t="connect"></summary><div id="sources8"><button id="cloudButton">Firebase</button>
 <button id="usb" data-t="usb">USB serial</button>
-<button id="connect" data-t="connect">
+<button id="connect" data-t="local8">
 </button>
 <button id="disconnect" data-t="disconnect">
 </button>
-<button id="sim" data-t="simStart"></button>
+</div></details><button id="sim" data-t="simStart"></button>
 <button id="simReset" data-t="simReset" disabled>Reset</button>
 </section>
 </header>
 <p id="notice" role="status"></p>
-<section id="overview" class="page">
+<div id="banner8" hidden role="alert"></div>
+<div class="line8" id="guideTop"><span id="hint8" data-t="hint8"></span>
+<button id="exitViewer" data-t="readerExit" hidden></button><button id="judge" data-t="judge"></button><button id="voice" aria-pressed="false" data-t="voice"></button>
+<button id="endReplay" hidden data-t="endReplay"></button>
+<span id="offline8" hidden data-t="offline8"></span></div>
+<section id="overview" class="page"><div class="timeline"><div id="phaseSteps"><span data-t="launch"></span><span data-t="ASCENDING"></span><span data-t="DESCENDING"></span><span data-t="LANDED"></span></div><progress id="journey" max="100" value="0"></progress><div id="explain" hidden></div></div>
+<div id="landed8" hidden><button id="openSummary" data-t="summary"></button><span id="quick"></span></div>
+
 <div class="console">
 <div class="leftStack">
 <article><h2 data-t="missionData"></h2><div class="readouts" id="mission"></div></article>
@@ -66,15 +78,17 @@
     <button id="guides" data-t="guides" aria-pressed="true"></button>
     <button id="homeCamera" data-t="homeView"></button>
   </div>
-  <div class="modelFoot">
-    <span id="modelSource"></span>
-    <button type="button" id="modelConnect">Firebase</button>
-  </div>
+  <span id="modelSource" hidden></span>
 </section>
 <div class="rightStack">
 <article><h2 data-t="motion"></h2><div id="axes"></div></article>
 <article><h2 data-t="gauges"></h2><div id="angles"></div></article>
 </div>
+</div>
+<div class="workgrid">
+<article><h2 data-t="quality"></h2><div id="qualityBox"></div></article>
+<article><h2 data-t="prelaunch"></h2><strong id="verdict">NO-GO</strong><div id="checks"></div><small data-t="scope8"></small></article>
+<article><h2 data-t="gps8"></h2><p id="fix8"></p><svg id="track8" viewBox="0 0 320 156" hidden aria-label="GPS" role="img"></svg><iframe id="basemap8" title="OpenStreetMap" referrerpolicy="no-referrer" hidden></iframe><button id="mapToggle" hidden></button> <a id="osm" target="_blank" rel="noopener noreferrer" hidden data-t="osm"></a></article>
 </div>
 <div class="details" id="details"></div>
 <div class="instruments"><article class="attitude">
@@ -139,6 +153,23 @@
 </div>
 </article>
 </section>
+<section id="review" class="page" hidden>
+<div class="workgrid">
+<article><h2 data-t="summary"></h2><div id="summaryBox"></div><button id="reportBtn" data-t="reportBtn" disabled></button></article>
+<article><h2 data-t="replay"></h2><p data-t="csvHint"></p>
+<label for="fileA" data-t="fileA"></label><input id="fileA" type="file" accept=".csv,text/csv">
+<label for="fileB" data-t="fileB"></label><input id="fileB" type="file" accept=".csv,text/csv">
+<div class="line8"><select id="pace" aria-label="Replay speed"><option>1×</option><option>2×</option><option>5×</option><option>10×</option></select><button id="replayBtn" data-t="play" disabled></button></div>
+<p id="importStatus" role="status"></p></article></div>
+<article><h2 data-t="comparison"></h2><div id="compareBox"></div></article>
+</section>
+<section id="about" class="page" hidden>
+<article class="bio"><img src="board.jpg" width="150" height="256" alt="ESP32"><div>
+<h2>MiniSat • CS-01</h2><h3>Abhijeet Krishnat Satpute &amp; CanSat Team</h3>
+<p data-t="aboutInfo"></p><div class="flow8"><b>BMP280 · DHT11 · MPU6500</b> → <b>ESP32</b> → <b>USB / Wi-Fi / Firebase</b> → <b>MiniSat</b></div>
+<p data-t="aboutPins"></p></div></article>
+<article><h2 data-t="field"></h2><p data-t="offlineInfo"></p><p id="cacheState" role="status"></p><button id="share" data-t="share"></button><p data-t="readerInfo"></p><a id="shareURL"></a></article>
+</section>
 <section id="settings" class="page" hidden>
 <article>
 <h2>Firebase</h2>
@@ -189,12 +220,12 @@
 <footer><div class="design-credit">
   <span class="credit-label" data-t="designCredit">Designed by</span>
   <strong>Abhijeet Krishnat Satpute</strong>
-  <span class="credit-team"><span aria-hidden="true">+</span> MiniSat Team</span>
+  <span class="credit-team"><span aria-hidden="true">+</span> CanSat Team</span>
 </div>
 <span data-t="footer"></span>
 </footer>
-</main>
-<script src="app.js?v=731">
+</main><div id="paper"></div>
+<script src="app.js?v=800">
 </script>
 </body>
 </html>
