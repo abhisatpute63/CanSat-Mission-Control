@@ -526,3 +526,10 @@ aside{flex-direction:row}
 #orbitHelp{width:100%;text-align:center;font-size:12px;color:var(--muted);padding-bottom:4px}
 .viewBar .zoomLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(max-width:650px){.viewBar button{min-height:40px}.modelStage{width:min(100%,365px)}}
+
+#usb[data-active="true"],#modelSource[data-state="usbLive"]{color:var(--accent);border-color:currentColor}
+#sim[data-running="true"]{color:var(--ink);border-color:currentColor;background:var(--tint)}
+#sim[data-running="true"]::before{mask:none;-webkit-mask:none;background:currentColor;width:10px;height:10px;border-radius:1px}
+.toolbar{flex-wrap:wrap}
+.toolbar button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:680px){.toolbar #sim{grid-column:1/-1}}

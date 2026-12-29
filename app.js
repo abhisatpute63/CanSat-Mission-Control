@@ -154,7 +154,7 @@ const labels=[['Altitude','ऊँचाई','उंची'],['Velocity','गत�
 const units=['m','m/s','°C','hPa','%','m/s²','°/s','°'];const plot = j => 'var(--plot-'+j+')';
 let lang=0,mode='offline',statusKey='offline',noticeKey='',generation=0,timer,controller,history=[],rows=[],recording=false,last=null,fresh=0,simStart=0,peak=0;
 const tr=k=>dict[k]?.[lang]??k;
-function displayStatus(k){statusKey=k;modelStatus();if($('status').textContent!==tr(k))$('status').textContent=tr(k);$('status').className=['cloudLive','live'].includes(k)?'live':k==='simulation'?'sim':'';}
+function displayStatus(k){syncControls();statusKey=k;modelStatus();if($('status').textContent!==tr(k))$('status').textContent=tr(k);$('status').className=['cloudLive','live','usbLive'].includes(k)?'live':['simulation','simEnded','simDone'].includes(k)?'sim':'';}
 function notice(k=''){noticeKey=k;$('notice').textContent=k?tr(k):'';}
 const symbols = {
   overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -162,6 +162,7 @@ const symbols = {
   motion:'M2 12h5l3-9 4 18 3-9h5',
   logs:'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4',
   settings:'M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9 M9 4h4v4H9z M14 10h4v4h-4z M7 16h4v4H7z',
+  usb:'M12 21V3m-3 3 3-3 3 3M12 17l-6-5V8m6 6 6-5V6M4 8h4m8-2h4',
   sim:'M6 4l13 8-13 8z',
   cloudButton:'M6 18a4.5 4.5 0 0 1-.3-9A6.5 6.5 0 0 1 18 10a4 4 0 0 1 0 8Z',
   connect:'M9 15l6-6M7 10l-3 3a5 5 0 0 0 7 7l3-3 M17 14l3-3a5 5 0 0 0-7-7l-3 3',
@@ -219,7 +220,7 @@ let pose = null;
 function modelStatus(){
   const missing = last && (last.mpu_status===false ||
     ![last.roll,last.pitch,last.yaw].every(Number.isFinite));
-  const source = missing && ['live','cloudLive'].includes(statusKey)
+  const source = missing && ['live','cloudLive','usbLive'].includes(statusKey)
     ? tr('noAttitude') : tr(statusKey);
   $('modelSource').textContent=source;
   $('modelSource').dataset.state=statusKey;
@@ -255,12 +256,111 @@ const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})
 function show(r){for(const [k] of metrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);attitude(r);}
 function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='12px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=getComputedStyle(c).getPropertyValue("--plot-"+j).trim();ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
 function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();}
-function reset(next){pose=null;generation++;clearTimeout(timer);controller?.abort();mode=next;activeWarnings=[];renderLogs();history=[];last=null;fresh=0;build();$('cube').style.transform='';$('world').style.transform='';notice();return generation;}
+Object.assign(dict,{
+  usb:['USB serial','USB सीरियल','USB सीरियल'],
+  usbLive:['USB • Live','USB • लाइव','USB • थेट'],
+  usbWaiting:['USB • Waiting for readings','USB • रीडिंग की प्रतीक्षा','USB • डेटाची प्रतीक्षा'],
+  usbStale:['USB • Data paused','USB • डेटा रुका है','USB • डेटा थांबला'],
+  usbSupport:['Use desktop Chrome or Edge on HTTPS or localhost for USB.','USB के लिए कंप्यूटर पर Chrome या Edge में HTTPS या localhost खोलें।','USB साठी संगणकावर Chrome किंवा Edge मध्ये HTTPS किंवा localhost उघडा.'],
+  usbError:['USB unavailable. Close Serial Monitor, check the data cable and reconnect.','सीरियल मॉनिटर बंद करें, डेटा केबल जाँचें और USB फिर जोड़ें।','सीरियल मॉनिटर बंद करा, डेटा केबल तपासा आणि USB पुन्हा जोडा.'],
+  usbHint:['Keep the board still during startup. Waiting for ESP32 JSON at 115200 baud.','बोर्ड स्थिर रखें। 115200 बॉड पर ESP32 JSON की प्रतीक्षा है।','बोर्ड स्थिर ठेवा. 115200 बॉडवर ESP32 JSON ची प्रतीक्षा आहे.'],
+  simStart:['Start simulation','सिमुलेशन शुरू करें','अनुकरण सुरू करा'],
+  simStop:['Stop simulation','सिमुलेशन रोकें','अनुकरण थांबवा'],
+  simEnded:['Simulation • Stopped','सिमुलेशन • रुका','अनुकरण • थांबले'],
+  simDone:['Simulation • Complete','सिमुलेशन • पूरा हुआ','अनुकरण • पूर्ण']
+});
+let cable=null, closing=Promise.resolve();
+function syncControls(){
+  const running=mode==='simulation';
+  $('sim').textContent=tr(running?'simStop':'simStart');
+  $('sim').dataset.running=String(running);
+  $('usb').dataset.active=String(mode==='usb');
+}
+function finishSimulation(key){
+  clearTimeout(timer);
+  generation++;
+  mode='simEnded';
+  displayStatus(key);
+  feedback(tr(key));
+}
+function releaseCable(){
+  const session=cable;
+  if(!session)return;
+  cable=null;
+  if(session.reader)session.reader.cancel().catch(()=>{});
+  closing=session.done;
+}
+async function readCable(session,g){
+  const port=session.port;
+  let opened=false;
+  try{
+    await closing;
+    if(g!==generation)return;
+    await port.open({baudRate:115200});
+    opened=true;
+    if(g!==generation)return;
+    const reader=session.reader=port.readable.getReader();
+    const decoder=new TextDecoder();
+    let buffer='';
+    while(g===generation){
+      const {value,done}=await reader.read();
+      if(done||g!==generation)break;
+      const lines=(buffer+decoder.decode(value,{stream:true})).split('\n');
+      buffer=lines.pop();
+      if(buffer.length>8192)buffer='';
+      for(const line of lines){
+        if(line.length>8192||!line.trimStart().startsWith('{'))continue;
+        let sample;
+        try{sample=JSON.parse(line)}catch{continue}
+        if(!Number.isFinite(sample.packet)||!Number.isFinite(sample.mission_time))continue;
+        if(last&&last.packet===sample.packet&&last.mission_time===sample.mission_time)continue;
+        accept(sample);
+        displayStatus('usbLive');
+        notice();
+        clearTimeout(timer);
+        timer=setTimeout(()=>{if(g===generation)displayStatus('usbStale')},4000);
+      }
+    }
+  }catch(error){
+    if(g===generation)console.warn('USB serial',error.name);
+  }finally{
+    session.reader?.releaseLock();
+    session.reader=null;
+    if(opened)try{await port.close()}catch{}
+    if(g===generation){
+      cable=null;
+      clearTimeout(timer);
+      mode='offline';
+      displayStatus('offline');
+      notice('usbError');
+    }
+  }
+}
+$('usb').onclick=async()=>{
+  if(!navigator.serial?.requestPort){notice('usbSupport');return}
+  if(mode==='usb'){feedback(tr(statusKey));return}
+  const current=generation;
+  let port;
+  try{port=await navigator.serial.requestPort()}
+  catch(error){
+    if(current===generation&&error.name!=='NotFoundError')notice('usbError');
+    return;
+  }
+  if(current!==generation)return;
+  const g=reset('usb');
+  displayStatus('usbWaiting');
+  notice('usbHint');
+  cable={port};
+  cable.done=readCable(cable,g);
+};
+window.addEventListener('pagehide',()=>{if(cable)$('disconnect').onclick()});
+
+function reset(next){releaseCable();pose=null;generation++;clearTimeout(timer);controller?.abort();mode=next;activeWarnings=[];renderLogs();history=[];last=null;fresh=0;build();$('cube').style.transform='';$('world').style.transform='';notice();return generation;}
 async function poll(g,url){controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),3000);try{const res=await fetch(url,{cache:'no-store',signal:controller.signal});if(!res.ok)throw Error();const r=await res.json();if(g!==generation)return;if(!Number.isFinite(r.packet)||!Number.isFinite(r.mission_time))throw Error();accept(r);displayStatus(Date.now()-fresh<3500?'live':'stale');notice();}catch(e){if(g===generation){displayStatus('offline');notice('error');}}finally{clearTimeout(timeout);if(g===generation&&(statusKey!=='offline'||$('retry').checked))timer=setTimeout(()=>poll(g,url),1000);}}
 $('connect').onclick=()=>{let u;try{u=new URL($('endpoint').value);if(!['http:','https:'].includes(u.protocol))throw Error();}catch{notice('invalid');return}const g=reset('live');displayStatus('connecting');if(location.protocol==='https:'&&u.protocol==='http:'){displayStatus('offline');notice('mixed');return}poll(g,u.href);};
 $('disconnect').onclick=()=>{reset('offline');displayStatus('offline');feedback(tr('offline'));};
-function simulate(g){if(g!==generation)return;const t=Math.min((Date.now()-simStart)/1000,profile.duration),phase=t,ascent=profile.duration-profile.height/profile.speed,alt=phase<ascent?phase*profile.height/ascent:Math.max(0,profile.height-(phase-ascent)*profile.speed),v=phase<ascent?profile.height/ascent:phase<profile.duration?-profile.speed:0;peak=Math.max(peak,alt);const ax=Math.sin(t)*.8,ay=Math.cos(t*.7)*.6,az=9.81+Math.sin(t*2)*.3;accept({packet:Math.floor(t),mission_time:t,flight_state:phase<ascent?'ASCENDING':phase<profile.duration?'DESCENDING':'LANDED',temperature:27-alt*.0065,dht_temperature:26-alt*.0065,humidity:61+Math.sin(t/8)*3,pressure:943.74*Math.pow(1-alt/44330,1/.1903),raw_altitude:alt+Math.sin(t*3)*.4,altitude:alt,max_altitude:peak,vertical_velocity:v,accel_x:ax,accel_y:ay,accel_z:az,total_acceleration:Math.hypot(ax,ay,az),max_acceleration:10.5,gyro_x:Math.cos(t)*10,gyro_y:Math.sin(t)*8,gyro_z:5,roll:Math.sin(t)*20,pitch:Math.cos(t*.7)*12,yaw:(t*5)%360,bmp_status:true,mpu_status:true,dht_status:true,wifi_connected:false,wifi_rssi:null,ip_address:'SIMULATION'});if(t<profile.duration)timer=setTimeout(()=>simulate(g),1000);}
-$('sim').onclick=()=>{profile={height:+$('height').value,speed:+$('speed').value,duration:+$('duration').value};if(!['height','speed','duration'].every(k=>$(k).checkValidity())||!Object.values(profile).every(v=>Number.isFinite(v)&&v>0)||profile.duration<=profile.height/profile.speed){notice('simHelp');navigate('settings');return}const g=reset('simulation');displayStatus('simulation');simStart=Date.now();peak=0;simulate(g);feedback(tr('simulation'));};
+function simulate(g){if(g!==generation)return;const t=Math.min((Date.now()-simStart)/1000,profile.duration),phase=t,ascent=profile.duration-profile.height/profile.speed,alt=phase<ascent?phase*profile.height/ascent:Math.max(0,profile.height-(phase-ascent)*profile.speed),v=phase<ascent?profile.height/ascent:phase<profile.duration?-profile.speed:0;peak=Math.max(peak,alt);const ax=Math.sin(t)*.8,ay=Math.cos(t*.7)*.6,az=9.81+Math.sin(t*2)*.3;accept({packet:Math.floor(t),mission_time:t,flight_state:phase<ascent?'ASCENDING':phase<profile.duration?'DESCENDING':'LANDED',temperature:27-alt*.0065,dht_temperature:26-alt*.0065,humidity:61+Math.sin(t/8)*3,pressure:943.74*Math.pow(1-alt/44330,1/.1903),raw_altitude:alt+Math.sin(t*3)*.4,altitude:alt,max_altitude:peak,vertical_velocity:v,accel_x:ax,accel_y:ay,accel_z:az,total_acceleration:Math.hypot(ax,ay,az),max_acceleration:10.5,gyro_x:Math.cos(t)*10,gyro_y:Math.sin(t)*8,gyro_z:5,roll:Math.sin(t)*20,pitch:Math.cos(t*.7)*12,yaw:(t*5)%360,bmp_status:true,mpu_status:true,dht_status:true,wifi_connected:false,wifi_rssi:null,ip_address:'SIMULATION'});if(t<profile.duration)timer=setTimeout(()=>simulate(g),1000);else finishSimulation('simDone');}
+$('sim').onclick=()=>{if(mode==='simulation'){finishSimulation('simEnded');return}profile={height:+$('height').value,speed:+$('speed').value,duration:+$('duration').value};if(!['height','speed','duration'].every(k=>$(k).checkValidity())||!Object.values(profile).every(v=>Number.isFinite(v)&&v>0)||profile.duration<=profile.height/profile.speed){notice('simHelp');navigate('settings');return}const g=reset('simulation');displayStatus('simulation');simStart=Date.now();peak=0;simulate(g);feedback(tr('simulation'));};
 $('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))],esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='MiniSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 $('lang').onchange=()=>{lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
 
