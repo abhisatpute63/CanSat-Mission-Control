@@ -387,7 +387,6 @@ $('sim').onclick=()=>{if(mode==='simEnded'||viewer)return;if(mode==='simulation'
 $('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k)),esc=v=>'"'+String(typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'"+v:v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='MiniSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 // Flight tools share the existing source generation and recording lifecycle.
 const words8={
- readNow:'Read now|रीडिंग सुनें|रीडिंग ऐका',
  readEvery:'Readings every 20 seconds|हर 20 सेकंड में रीडिंग|दर 20 सेकंदांनी रीडिंग',
  mapLabel:'Show basemap|नक्शा दिखाएँ|नकाशा दाखवा',hideMap:'Hide basemap|नक्शा छिपाएँ|नकाशा लपवा',readerExit:'Sign out|साइन आउट|साइन आउट',
 local8:'Local Wi-Fi|स्थानीय वाई-फाई|स्थानिक वाय-फाय',
@@ -471,10 +470,10 @@ function readValues(full=false,alertText=''){
  if(!validReading())return;
  nextReading=Date.now()+20000;
  spokenFrame=last;
- speak8([alertText,readingText(full)].filter(Boolean).join('. '),full);
+ speak8([alertText,readingText(full)].filter(Boolean).join('. '));
 }
-function speak8(text,once=false){
-  if(!voiceOn&&!once)return;
+function speak8(text){
+  if(!voiceOn)return;
   const synth=window.speechSynthesis;
   if(!synth||!window.SpeechSynthesisUtterance){feedback(tr('speakFail'));return}
   const u=new SpeechSynthesisUtterance(text);
@@ -555,13 +554,12 @@ function update8(){
  $('explain').hidden=!judgeOn;
  if(judgeOn)put8('explain',tr(phase===3?'demoLand':phase===2?'demoDown':'demoUp'));
  const readable=validReading();
- $('readNow').disabled=!readable;
  if(readable&&mode!=='simEnded'){
   const changed=state&&state!==said;
   const phaseText=changed?(judgeOn?$('explain').textContent:tr(state)):'';
   if(changed)said=state;
   if(voiceOn&&last!==spokenFrame&&(changed||(Date.now()>=nextReading&&!window.speechSynthesis?.speaking))){
-   readValues(false,phaseText);
+   readValues(!spokenFrame,phaseText);
   }
  }
  const span=f?f.packet-f.first+1:0;
@@ -671,12 +669,11 @@ function init8(){
  };
  $('voice').onclick=()=>{
   voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));
-  if(!voiceOn){window.speechSynthesis?.cancel();return}
+  if(!voiceOn){spokenFrame=null;window.speechSynthesis?.cancel();return}
   feedback(tr('readEvery'));
-  if(validReading())readValues(false,flight.state?tr(flight.state):'');
+  if(validReading())readValues(true,flight.state?tr(flight.state):'');
   else speak8(alarm?tr('lost8'):tr('readEvery'));
  };
- $('readNow').onclick=()=>readValues(true);
  $('openSummary').onclick=()=>navigate('review');
  $('reportBtn').onclick=()=>{if(summary)window.print()};
  $('fileA').onchange=e=>load8(0,e.target.files[0]);
