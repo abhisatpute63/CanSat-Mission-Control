@@ -1,5 +1,5 @@
-const version='minisat-field-v803';
-const assets=['index.html','style.css?v=803','flight.css?v=803','app.js?v=803','board.jpg','preview.jpg'];
+const version='minisat-field-v804';
+const assets=['index.html','style.css?v=804','flight.css?v=804','app.js?v=804','board.jpg','preview.jpg'];
 const urls=assets.map(s=>new URL(s,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version);

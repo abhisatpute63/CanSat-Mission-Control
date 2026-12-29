@@ -580,7 +580,7 @@ function review8(){
  const s=summary;
  const markup=s?'<p>'+tr('LANDED')+' · '+s.source.toUpperCase()+' · '+s.when.slice(0,19).replace('T',' ')+' UTC</p>'+stats8(s).map((v,i)=>paired(tr(keys[i]),v)).join(''):tr('noData');
  $('summaryBox').innerHTML=markup;
- $('paper').innerHTML='<h1>MiniSat / CS-01</h1><h2>'+tr('summary')+'</h2>'+markup+'<p>Abhijeet Krishnat Satpute · CanSat Team</p>';
+ $('paper').innerHTML='<h1>MiniSat / CS-01</h1><h2>'+tr('summary')+'</h2>'+markup+'<p>Abhijeet Krishnat Satpute · MiniSat Team</p>';
  $('compareBox').innerHTML=files8.some(Boolean)?'<div class="cmp"><strong>CS-01</strong><strong>A</strong><strong>B</strong>'+
  keys.map((k,i)=>'<span>'+tr(k)+'</span>'+files8.map(x=>'<b>'+(x?stats8(x.stats)[i]:'—')+'</b>').join('')).join('')+'</div>':tr('csvHint');
  $('replayBtn').disabled=!files8[0];
