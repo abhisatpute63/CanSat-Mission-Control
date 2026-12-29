@@ -300,6 +300,7 @@ function finishSimulation(key){
   const moveFocus=document.activeElement===$('sim');
   clearTimeout(timer);
   generation++;
+  window.speechSynthesis?.cancel();
   mode='simEnded';
   displayStatus(key);
   feedback(tr(key));
@@ -386,6 +387,8 @@ $('sim').onclick=()=>{if(mode==='simEnded'||viewer)return;if(mode==='simulation'
 $('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k)),esc=v=>'"'+String(typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'"+v:v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='MiniSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 // Flight tools share the existing source generation and recording lifecycle.
 const words8={
+ readNow:'Read now|रीडिंग सुनें|रीडिंग ऐका',
+ readEvery:'Readings every 20 seconds|हर 20 सेकंड में रीडिंग|दर 20 सेकंदांनी रीडिंग',
  mapLabel:'Show basemap|नक्शा दिखाएँ|नकाशा दाखवा',hideMap:'Hide basemap|नक्शा छिपाएँ|नकाशा लपवा',readerExit:'Sign out|साइन आउट|साइन आउट',
 local8:'Local Wi-Fi|स्थानीय वाई-फाई|स्थानिक वाय-फाय',
 review:'Flight review|उड़ान समीक्षा|उड्डाण आढावा',about:'About|परिचय|परिचय',
@@ -428,13 +431,50 @@ function closeMenu8(){
 }
 function clear8(next){
   flight=null;alarm=false;said='';judgeOn=next==='simulation'&&demoRequest;demoRequest=false;
-  if(voiceOn)window.speechSynthesis?.cancel();
+  nextReading=0;spokenFrame=null;window.speechSynthesis?.cancel();
   $('links8').open=false;
   mapShown=false;hideBase();$('osm').hidden=true;
   $('track8').setAttribute('hidden','');
 }
-function speak8(text){
-  if(!voiceOn)return;
+let nextReading=0, spokenFrame=null;
+function validReading(){
+ if(!flight||!last)return false;
+ if(mode==='simulation'||mode==='simEnded'||mode==='replay')return true;
+ if(!live8()||!good8()||Date.now()-fresh>(mode==='firebase'?10000:4000))return false;
+ return mode!=='firebase'||(Number.isFinite(last.updatedAt)&&Math.abs(Date.now()-last.updatedAt)<10000);
+}
+function readingText(full=false){
+ const r=last, parts=[];
+ const words=t=>t.split('|')[lang];
+ const add=(key,sensor,label,unit,digits=1)=>{
+  if(r[sensor+'_status']===false||!Number.isFinite(r[key]))return;
+  const value=Number(r[key].toFixed(digits));
+  parts.push(words(label)+' '+value+' '+words(unit));
+ };
+ const degrees='degrees|डिग्री|अंश', tempUnit='degrees Celsius|डिग्री सेल्सियस|अंश सेल्सिअस';
+ add('altitude','bmp','Altitude|ऊँचाई|उंची','metres|मीटर|मीटर',2);
+ add('vertical_velocity','bmp','Vertical speed|ऊर्ध्वाधर गति|उभा वेग','metres per second|मीटर प्रति सेकंड|मीटर प्रति सेकंद',2);
+ add('temperature','bmp','Temperature|तापमान|तापमान',tempUnit);
+ add('humidity','dht','Humidity|नमी|आर्द्रता','percent|प्रतिशत|टक्के');
+ add('pressure','bmp','Pressure|वायुदाब|हवेचा दाब','hectopascals|हेक्टोपास्कल|हेक्टोपास्कल');
+ if(full){
+  add('dht_temperature','dht','D H T temperature|डी एच टी तापमान|डी एच टी तापमान',tempUnit);
+  add('total_acceleration','mpu','Acceleration|त्वरण|त्वरण','metres per second squared|मीटर प्रति सेकंड वर्ग|मीटर प्रति सेकंद वर्ग',2);
+  add('roll','mpu','Roll|रोल|रोल',degrees);
+  add('pitch','mpu','Pitch|पिच|पिच',degrees);
+  add('yaw','mpu','Yaw|यॉ|यॉ',degrees);
+ }
+ const source=flight.source==='simulation'?tr('sim'):flight.source==='replay'?tr('replay'):'';
+ return [source,...(parts.length?parts:[tr('noData')])].filter(Boolean).join('. ')+'.';
+}
+function readValues(full=false,alertText=''){
+ if(!validReading())return;
+ nextReading=Date.now()+20000;
+ spokenFrame=last;
+ speak8([alertText,readingText(full)].filter(Boolean).join('. '),full);
+}
+function speak8(text,once=false){
+  if(!voiceOn&&!once)return;
   const synth=window.speechSynthesis;
   if(!synth||!window.SpeechSynthesisUtterance){feedback(tr('speakFail'));return}
   const u=new SpeechSynthesisUtterance(text);
@@ -514,8 +554,15 @@ function update8(){
  const phase=state==='LANDED'?3:state==='DESCENDING'?2:state==='ASCENDING'?1:0;
  $('explain').hidden=!judgeOn;
  if(judgeOn)put8('explain',tr(phase===3?'demoLand':phase===2?'demoDown':'demoUp'));
- if(state&&state!==said&&(ok||mode==='simulation'||mode==='replay')){
-  said=state;speak8(judgeOn?$('explain').textContent:tr(state));
+ const readable=validReading();
+ $('readNow').disabled=!readable;
+ if(readable&&mode!=='simEnded'){
+  const changed=state&&state!==said;
+  const phaseText=changed?(judgeOn?$('explain').textContent:tr(state)):'';
+  if(changed)said=state;
+  if(voiceOn&&last!==spokenFrame&&(changed||(Date.now()>=nextReading&&!window.speechSynthesis?.speaking))){
+   readValues(false,phaseText);
+  }
  }
  const span=f?f.packet-f.first+1:0;
  $('qualityBox').innerHTML=paired(tr('packet8'),f?f.n+' / '+span+' · '+Math.min(100,Math.round(f.n/span*100))+'%':'—')+
@@ -602,6 +649,7 @@ function replay8(){
  next();
 }
 function translate8(){
+ $('voice').title=tr('readEvery');
  review8();update8();put8('cacheState',tr(cacheKey));$('menu8').setAttribute('aria-label',tr('menu8'));
  if(viewer)put8('hint8',tr('viewer8'));
 }
@@ -623,8 +671,12 @@ function init8(){
  };
  $('voice').onclick=()=>{
   voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));
-  if(voiceOn)speak8(tr('voice'));else window.speechSynthesis?.cancel()
+  if(!voiceOn){window.speechSynthesis?.cancel();return}
+  feedback(tr('readEvery'));
+  if(validReading())readValues(false,flight.state?tr(flight.state):'');
+  else speak8(alarm?tr('lost8'):tr('readEvery'));
  };
+ $('readNow').onclick=()=>readValues(true);
  $('openSummary').onclick=()=>navigate('review');
  $('reportBtn').onclick=()=>{if(summary)window.print()};
  $('fileA').onchange=e=>load8(0,e.target.files[0]);
@@ -643,7 +695,7 @@ function init8(){
  setInterval(()=>{if(live8())update8()},1000);
 }
 
-$('lang').onchange=()=>{lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();translate8();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
+$('lang').onchange=()=>{window.speechSynthesis?.cancel();nextReading=0;spokenFrame=null;lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();translate8();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
 
 // Six equal square faces. The parent still receives the telemetry rotation.
 const faces = [
