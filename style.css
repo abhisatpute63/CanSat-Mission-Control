@@ -532,4 +532,6 @@ aside{flex-direction:row}
 #sim[data-running="true"]::before{mask:none;-webkit-mask:none;background:currentColor;width:10px;height:10px;border-radius:1px}
 .toolbar{flex-wrap:wrap}
 .toolbar button{white-space:normal;overflow-wrap:anywhere}
-@media(max-width:680px){.toolbar #sim{grid-column:1/-1}}
+#simReset:enabled{border-color:var(--accent);color:var(--accent);background:var(--tint)}
+.toolbar button:disabled{cursor:not-allowed;opacity:.65}
+.toolbar button:disabled:hover{color:inherit}
