@@ -27,12 +27,7 @@ nav button.active{color:var(--accent)}
 .flightbar,.toolbar{overflow:visible;position:relative;z-index:12}
 #status.live{color:var(--accent)}
 #status.sim{color:var(--sim)}
-.timeline{padding:11px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:14px}
-#phaseSteps{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:1px}
-#phaseSteps .current8,#explain,#quick,a{color:var(--accent)}
-#journey{display:block;width:100%;height:5px;margin:9px 0 2px;border:0;background:var(--line);accent-color:var(--accent)}
-#journey::-webkit-progress-bar{background:var(--line)}
-#journey::-webkit-progress-value{background:var(--accent)}
+#explain,#quick,a{color:var(--accent)}
 #explain,#landed8{padding:9px 0;font-size:14px}
 .workgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
 #review .workgrid{grid-template-columns:1fr 1fr}
@@ -79,13 +74,11 @@ nav button.active{color:var(--accent)}
  .console{align-items:start}
 }
 @media(max-width:650px){
- #phaseSteps{font-size:10px;letter-spacing:0}
  .tools select{max-width:85px;padding:6px}
  .brand{font-size:14px;letter-spacing:1px}.brand svg{width:25px}
  .modelPanel{order:-1}
  .modelStage{width:min(84%,330px)}
  .toolbar button:before{display:none}
- .timeline{padding:10px}
  #sim{min-width:0}
 }
 @media print{

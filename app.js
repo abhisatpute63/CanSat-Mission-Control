@@ -512,9 +512,6 @@ function update8(){
  $('landed8').hidden=state!=='LANDED';
  if(state==='LANDED')put8('quick',tr('peak8')+' '+num8(f.peak,' m'));
  const phase=state==='LANDED'?3:state==='DESCENDING'?2:state==='ASCENDING'?1:0;
- const percent=phase===3?100:phase===2?67+32*Math.max(0,Math.min(1,1-(last?.altitude||0)/(f.peak||1))):phase===1?33+((mode==='simulation'||mode==='simEnded')?32*Math.min(1,(last?.altitude||0)/profile.height):0):0;
- $('journey').value=percent;
- [...$('phaseSteps').children].forEach((el,i)=>el.classList.toggle('current8',i===phase&&!!f));
  $('explain').hidden=!judgeOn;
  if(judgeOn)put8('explain',tr(phase===3?'demoLand':phase===2?'demoDown':'demoUp'));
  if(state&&state!==said&&(ok||mode==='simulation'||mode==='replay')){
