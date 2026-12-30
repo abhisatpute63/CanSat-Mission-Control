@@ -141,11 +141,8 @@ nav button.active{color:var(--accent)}
 .study821 small{font-size:13px;letter-spacing:0;line-height:1.5}
 .study821 h3{font-size:14px;margin:18px 0 9px}
 .results821{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:720px}
-.results821>div{display:grid;grid-template-columns:1fr auto;gap:8px;color:var(--muted);font-size:13px}
+.results821>div{border-left:2px solid var(--accent);padding-left:12px;display:grid;grid-template-columns:1fr;gap:8px;color:var(--muted);font-size:13px}
 .results821 b{font:600 15px var(--mono);color:var(--accent)}
-.meter821{height:6px;grid-column:1/-1;background:var(--line);border-radius:5px;overflow:hidden}
-.meter821 i{display:block;height:100%;background:var(--accent)}
-.results821>div+div i{background:var(--orange)}
 .sources821{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .sources821 a{font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:var(--bg)}
 .sources821 a:is(:hover,:focus-visible){border-color:var(--accent);text-decoration:underline}
