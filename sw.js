@@ -1,5 +1,5 @@
-const version='minisat-field-v900';
-const assets=['index.html','style.css?v=900','flight.css?v=900','app.js?v=900','viewer.svg','mission.css?v=900','preview.jpg','abhijeet.webp','durvesh.webp','amit.webp'];
+const version='minisat-field-v1000';
+const assets=['index.html','style.css?v=1000','flight.css?v=1000','app.js?v=1000','space.css?v=1000','viewer.svg','mission.css?v=1000','preview.jpg','abhijeet.webp','durvesh.webp','amit.webp'];
 for(const name of ['paper','certificates','letter'])assets.push('docs/minisat-'+name+'.pdf','docs/minisat-'+name+'.jpg');
 const urls=assets.map(s=>new URL(s,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{

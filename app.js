@@ -144,7 +144,7 @@ $('newest').onclick = () => {
   logBox.focus({preventScroll:true});
 };
 window.addEventListener('resize', () => renderWindow(true));
-function warnings(r){let a=[];for(const k of ['bmp','mpu','dht'])if(r[k+'_status']===false)a.push([k.toUpperCase(),'failed']);if(mode!=='simulation'&&Number.isFinite(r.wifi_rssi)&&r.wifi_rssi<-75)a.push(['Wi-Fi','weak']);if((Number.isFinite(r.total_acceleration)&&r.total_acceleration>35)||(Number.isFinite(r.temperature)&&(r.temperature<-40||r.temperature>85))||(Number.isFinite(r.humidity)&&(r.humidity<0||r.humidity>100)))a.push(['','abnormal']);for(const item of a)if(!activeWarnings.some(x=>x.join()===item.join()))events.unshift({item,time:new Date().toLocaleTimeString(),source:mode});events=events.slice(0,200);activeWarnings=a;renderLogs();}
+function warnings(r){let a=[];for(const k of ['bmp','mpu','dht'])if(r[k+'_status']===false)a.push([k.toUpperCase(),'failed']);if(mode!=='simulation'&&Number.isFinite(r.wifi_rssi)&&r.wifi_rssi<-75)a.push(['Wi-Fi','weak']);if((Number.isFinite(r.total_acceleration)&&r.total_acceleration>35)||(Number.isFinite(r.temperature)&&(r.temperature<-40||r.temperature>85))||(Number.isFinite(r.humidity)&&(r.humidity<0||r.humidity>100)))a.push(['','abnormal']);for(const item of a)if(mode!=='lab'&&!activeWarnings.some(x=>x.join()===item.join()))events.unshift({item,time:new Date().toLocaleTimeString(),source:mode});events=events.slice(0,200);activeWarnings=a;renderLogs();}
 function renderLogs(){ $('alertbox').toggleAttribute('data-clear',activeWarnings.length===0);const summary=activeWarnings.map(([n,k])=>n+' '+tr(k)).join(' • ')||tr('clear');if($('alertbox').textContent!==summary)$('alertbox').textContent=summary;$('events').textContent='';for(const e of events){const p=document.createElement('p');p.textContent=e.time+' · '+tr(e.source==='simulation'?'simulation':'live')+' · '+e.item[0]+' '+tr(e.item[1]);$('events').append(p)}
   if (logTop > 0) logTop += (rows.length-logLength)*rowHeight;
   logLength = rows.length;
@@ -192,7 +192,7 @@ const visibleMetrics=metrics.filter(([key])=>!['flight_state','mission_time','al
 const listMetrics=keys=>keys.map(k=>metricMarkup(metrics.find(m=>m[0]===k))).join('');
 function metricMarkup([k,u,...names]){
   return '<div class="metric" data-icon="'+k+'"><span>'+names[lang]+'</span>'+
-    '<div class="reading"><strong id="m_'+k+'">—</strong><small>'+u+'</small></div></div>';
+    '<div class="reading"><strong id="m_'+k+'">—</strong><small>'+u+'</small></div>'+(highlights.includes(k)?'<svg class="spark10" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path id="line'+k+'"></path></svg>':'')+'</div>';
 }
 function instruments(r={}){
   const parts=[['roll',180],['pitch',90],['yaw',180],['humidity',100]];
@@ -256,7 +256,7 @@ instruments(last || {});
 const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button aria-label="${labels[i][lang]} · ${tr('zoom')} +" data-z="${i}">${tr('zoom')} +</button><button aria-label="${labels[i][lang]} · ${tr('zoom')} −" data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${labels[i][lang]} · ${tr('timeLabel')}"><button aria-label="${labels[i][lang]} · ${tr('full')}" data-full="${i}">${tr('full')}</button></div><canvas aria-label="${labels[i][lang]} (${units[i]})" id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${plot(j)}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw();feedback(labels[i][lang]+' · '+views[i].zoom+'×')}}});}
 function show(r){for(const [k] of visibleMetrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);attitude(r);}
 function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='12px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=getComputedStyle(c).getPropertyValue("--plot-"+j).trim();ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
-function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&(r.mission_time<last.mission_time||r.packet<last.packet))history=[];capture8(r);save9(r);last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();update8();}
+function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&(r.mission_time<last.mission_time||r.packet<last.packet))history=[];capture8(r);save9(r);last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();pulse10();if(recording&&mode!=='lab'){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();update8();}
 Object.assign(dict,{
   usb:['USB serial','USB सीरियल','USB सीरियल'],
   usbLive:['USB • Live','USB • लाइव','USB • थेट'],
@@ -456,6 +456,10 @@ function closeMenu8(){
   $('nav').classList.remove('open8');
 }
 function clear8(next){
+ if(next!=='lab'){$('labPanel').hidden=true;$('labButton').setAttribute('aria-expanded','false')}
+ if(next==='lab'&&recording)$('stop').onclick();
+ $('record').disabled=recording||next==='lab';
+ labCount=0;
  end9();token9=null;active9=null;remote9=[];request9++;choice9='';shown9=[];controls9();put8('stats9','');if(page==='logs')list9();
   flight=null;alarm=false;judgeOn=next==='simulation'&&demoRequest;demoRequest=false;
   nextReading=0;spokenFrame=null;window.speechSynthesis?.cancel();
@@ -526,11 +530,11 @@ function capture8(r){
 }
 function update8(){
  const f=flight,state=f?.state,live=live8(),age=f?(Date.now()-fresh)/1000:0;
- const lost=mode==="usbLost"||live&&(['stale','usbStale'].includes(statusKey)||!!f&&(statusKey==='offline'||age>(mode==='firebase'?10:4)));
+ const lost=mode==='lab'&&$('labLoss').checked||mode==="usbLost"||live&&(['stale','usbStale'].includes(statusKey)||!!f&&(statusKey==='offline'||age>(mode==='firebase'?10:4)));
  const ok=!!f&&live&&good8()&&!lost&&age<=(mode==='firebase'?10:4)&&(mode!=='firebase'||(Number.isFinite(last?.updatedAt)&&Math.abs(Date.now()-last.updatedAt)<10000));
  render9(f,live,lost);
  $('banner8').hidden=!lost;put8('banner8',lost?tr('lost8'):'');
- if(lost&&!alarm){speak8(tr('lost8'))}alarm=lost;
+ if(lost&&!alarm&&mode!=='lab'){speak8(tr('lost8'))}alarm=lost;
  $('hint8').hidden=!!f||live||viewer;
  $('endReplay').hidden=mode!=='replay';
  $('judge').disabled=mode==='simulation'||mode==='simEnded';
@@ -563,8 +567,8 @@ function review8(){
  const s=summary;
  const markup=s?'<p>'+tr('LANDED')+' · '+s.source.toUpperCase()+' · '+s.when.slice(0,19).replace('T',' ')+' UTC</p>'+stats8(s).map((v,i)=>paired(tr(keys[i]),v)).join(''):tr('noData');
  $('summaryBox').innerHTML=markup;
- $('paper').innerHTML='<h1>MiniSat / CS-01</h1><h2>'+tr('summary')+'</h2>'+markup+'<p>Abhijeet Krishnat Satpute · MiniSat Team</p>';
- $('compareBox').innerHTML=files8.some(Boolean)?'<div class="cmp"><strong>CS-01</strong><strong>A</strong><strong>B</strong>'+
+ $('paper').innerHTML='<h1>MiniSat / MS-01</h1><h2>'+tr('summary')+'</h2>'+markup+'<p>Abhijeet Krishnat Satpute · MiniSat Team</p>';
+ $('compareBox').innerHTML=files8.some(Boolean)?'<div class="cmp"><strong>MS-01</strong><strong>A</strong><strong>B</strong>'+
  keys.map((k,i)=>'<span>'+tr(k)+'</span>'+files8.map(x=>'<b>'+(x?stats8(x.stats)[i]:'—')+'</b>').join('')).join('')+'</div>':tr('csvHint');
  $('replayBtn').disabled=!files8[0];
 }
@@ -676,7 +680,165 @@ function init8(){
  setInterval(()=>{if(live8())update8()},1000);
 }
 
-// CS-01 instruments and field archive
+// MS-01 instruments and field archive
+// Deep Space · model, experiments and bilingual Devanagari support
+document.addEventListener('pointermove',e=>{
+ if(!e.isPrimary||e.pointerType!=='mouse'||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const sky=$('space10');
+ sky.style.setProperty('--px',e.clientX+'px');sky.style.setProperty('--py',e.clientY+'px');
+});
+const captions10={
+lab10:'Virtual lab|प्रयोगशाला|प्रयोगशाळा',labTitle:'LAB · Synthetic readings|प्रयोग · कृत्रिम डेटा|प्रयोग · कृत्रिम डेटा',
+labNote:'Starting replaces the current feed. Lab readings stay out of logs and Firebase. Stop to reconnect.|शुरू करने पर मौजूदा डेटा रुकेगा। प्रयोग का डेटा सेव नहीं होता।|प्रयोग सुरू केल्यावर सध्याचा डेटा थांबेल. प्रयोगाची नोंद साठवली जात नाही.',
+begin10:'Start lab|प्रयोग शुरू करें|प्रयोग सुरू करा',end10:'Stop lab|प्रयोग रोकें|प्रयोग थांबवा',default10:'Defaults|मूल मान|मूळ मूल्ये',fault10:'Sensor failure|खराब सेंसर|बिघडलेला सेन्सर',normal10:'None|कोई नहीं|नाही',loss10:'Signal loss|सिग्नल बंद|सिग्नल बंद',lost10:'LAB · Simulated signal loss|प्रयोग · सिग्नल बंद|प्रयोग · सिग्नल बंद',
+solid10:'Realistic|वास्तविक|वास्तविक',holo10:'Hologram|होलोग्राम|होलोग्राम',wire10:'Wireframe|वायरफ्रेम|वायरफ्रेम',sensors10:'Sensors|सेंसर|सेन्सर',widgets10:'Overview panels|मुख्य पैनल|मुख्य पटल',read10:'Explain readings|रीडिंग समझाएँ|नोंदी समजावून सांगा',changes10:'What changed?|क्या बदला?|काय बदलले?',
+wait10:'Collect five minutes of readings to compare changes.|तुलना के लिए पाँच मिनट का डेटा चाहिए।|तुलनेसाठी पाच मिनिटांच्या नोंदी हव्यात.',
+missing10:'No current readings. Connect a device or start a demo.|डेटा नहीं है। डिवाइस जोड़ें या डेमो शुरू करें।|डेटा नाही. उपकरण जोडा किंवा प्रात्यक्षिक सुरू करा.',
+esp10:'The processor collects digital samples, timestamps them and sends packets. Packet gaps show missed updates.|प्रोसेसर सेंसर डेटा को समय सहित पैकेट में भेजता है। अंतर छूटे अपडेट दिखाता है।|प्रोसेसर वेळेसह सेन्सर डेटा पाठवतो. पाकिटांतील अंतर सुटलेले अपडेट दाखवते.',
+bmp10:'Air bends a silicon diaphragm. The chip compensates for temperature. Compare pressure on two floors to estimate relative height.|हवा से सिलिकॉन झिल्ली मुड़ती है। चिप तापमान का सुधार करती है। दो मंजिलों पर दबाव की तुलना करें।|हवेने सिलिकॉनचा पडदा वाकतो. चिप तापमानाची भरपाई करते. दोन मजल्यांवरील दाबाची तुलना करा.',
+mpu10:'Tiny moving masses sense acceleration and rotating structures sense angular rate. Tilt the case to test the attitude display.|सूक्ष्म द्रव्यमान त्वरण और कंपन करते भाग घूर्णन मापते हैं। मॉडल झुकाकर देखें।|सूक्ष्म वस्तुमान त्वरण मोजते व कंप पावणारे भाग फिरण्याचा वेग मोजतात. मॉडेल कलवून पाहा.',
+dht10:'A moisture-sensitive element changes resistance. A thermistor senses temperature. Compare indoor and outdoor humidity.|नमी से प्रतिरोध बदलता है। थर्मिस्टर तापमान मापता है। अंदर और बाहर की नमी मिलाएँ।|ओलाव्याने रोध बदलतो. थर्मिस्टर तापमान मोजतो. आत आणि बाहेरच्या आर्द्रतेची तुलना करा.',
+};
+for(const [k,v] of Object.entries(captions10))dict[k]=v.split('|');
+const label10=k=>metrics.find(m=>m[0]===k)?.[2+lang]??tr(k);
+const look10=['solid10','holo10','wire10'],lessonKeys=['esp10','bmp10','mpu10','dht10'];
+const wires10=['SDA 21 · SCL 22 · USB 115200 · ΔN = N₂ − N₁ − 1','I²C 0x76 · SDA 21 / SCL 22 · h ≈ 44330[1 − (P/P₀)⁰·¹⁹⁰³] m','I²C 0x68 · SDA 21 / SCL 22 · |a| = √(x² + y² + z²)','DATA 27 · RH = 100 × e / eₛ(T) %'];
+const knobs=['temperature','humidity','pressure','roll','pitch','yaw'];
+let labCount=0,labStart=0,novaTopic=0;
+function style10(i){
+ $('stage').dataset.skin=look10[i];
+ look10.forEach((k,j)=>$(k).setAttribute('aria-pressed',String(i===j)));
+}
+function inspect10(i){
+ navigate('overview');
+ if(!open9)$('open9').onclick();
+ pick9(i);$('parts9').scrollIntoView({block:'nearest'});
+}
+look10.forEach((k,i)=>{
+ $(k).onclick=()=>style10(i);
+ $('gallery'+i).onclick=()=>{
+ navigate('overview');style10(i===1?1:i);
+ if(open9!==(i===1))$('open9').onclick();
+ $('twin9').scrollIntoView({block:'center'});
+ };
+});
+$('sensor10').onclick=()=>inspect10(1);
+$('cpu10').onclick=()=>inspect10(0);
+['overview','settings','overview','documentation'].forEach((p,i)=>$('milestone'+i).onclick=()=>{
+ navigate(p);if(i===0)inspect10(2);if(i===2&&!viewer)$('links8').open=true;
+});
+const widgets=['.leftStack article:first-child','.systems','.rightStack article:first-child','.rightStack article:last-child','.analysis9'];
+widgets.forEach((sel,i)=>{
+ const box=$('widget'+i),node=document.querySelector?.(sel);
+ if(!node)return;
+ const apply=()=>{node.hidden=!box.checked};
+ try{box.checked=localStorage.getItem('ms10-'+i)!=='off'}catch{}
+ apply();
+ box.onchange=()=>{apply();try{localStorage.setItem('ms10-'+i,box.checked?'on':'off')}catch{}};
+});
+function lab10(g,repeat=false){
+ if(g!==generation||mode!=='lab')return;
+ const fault=$('labFault').value;
+ if($('labLoss').checked){displayStatus('lost10')}
+ else{
+ const [temperature,humidity,pressure,roll,pitch,yaw]=knobs.map(k=>+$('lab'+k).value);
+ const a=roll*Math.PI/180,b=pitch*Math.PI/180;
+ const packet={packet:labCount++,mission_time:(Date.now()-labStart)/1000,bmp_status:fault!=='bmp',dht_status:fault!=='dht',mpu_status:fault!=='mpu',flight_state:'LAB',wifi_connected:false};
+ if(packet.bmp_status)Object.assign(packet,{temperature,pressure,altitude:44330*(1-(pressure/950)**.1903)});
+ if(packet.dht_status)Object.assign(packet,{humidity,dht_temperature:temperature});
+ if(packet.mpu_status)Object.assign(packet,{roll,pitch,yaw,accel_x:-9.81*Math.sin(b),accel_y:9.81*Math.sin(a)*Math.cos(b),accel_z:9.81*Math.cos(a)*Math.cos(b),total_acceleration:9.81});
+ accept(packet);displayStatus('labTitle');
+ }
+ if(repeat)timer=setTimeout(()=>lab10(g,true),1000);
+}
+$('labButton').onclick=()=>{
+ if(viewer)return;
+ navigate('overview');
+ $('labPanel').hidden=mode==='lab'?false:!$('labPanel').hidden;
+ $('labButton').setAttribute('aria-expanded',String(!$('labPanel').hidden));
+};
+$('labGo').onclick=()=>{
+ if(viewer)return;
+ if(mode==='lab'){$('disconnect').onclick();return}
+ const g=reset('lab');labStart=Date.now();lab10(g,true);
+};
+function adjust10(){
+ knobs.forEach(k=>put8('val'+k,$('lab'+k).value));
+ if(mode==='lab')lab10(generation);
+}
+knobs.forEach(k=>$('lab'+k).oninput=adjust10);
+$('labLoss').onchange=$('labFault').onchange=adjust10;
+$('labDefault').onclick=()=>{
+ knobs.forEach(k=>$('lab'+k).value=$('lab'+k).defaultValue);
+ $('labFault').value='';$('labLoss').checked=false;adjust10();
+};
+function pulse10(){
+ const path=$('path10');
+ path.dataset.feed=mode;
+ if(live8()&&(mode!=='firebase'||Math.abs(Date.now()-last.updatedAt)<10000)&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+ for(const line of path.querySelectorAll('i'))line.animate?.([{backgroundPosition:'100% 0'},{backgroundPosition:'0 0'}],{duration:650});
+ }
+}
+function answer10(){
+ if($('nova10').hidden)return;
+ const r=last;
+ let answer;
+ if(novaTopic===2)answer=tr('howBody9');
+ else if(novaTopic===3)answer=chips9[selected9]+' · '+tr(lessonKeys[selected9])+' '+wires10[selected9];
+ else if(!r||!(validReading()||mode==='lab'&&!$('labLoss').checked))answer=tr('missing10');
+ else{
+ const previous=history.find(p=>Math.abs(r.mission_time-p.mission_time-300)<=2);
+ if(novaTopic===0){
+ const health=['bmp','mpu','dht'].map((k,i)=>chips9[i+1]+' '+(r[k+'_status']===true?tr('ok'):r[k+'_status']===false?tr('bad'):'—')).join(' · ');
+ answer=readingText(false)+' · '+health;
+ }else answer=previous?['temperature','humidity','pressure'].map((k,i)=>'Δ '+label10(k)+' (5 min) '+num8(r[k]-previous[k],[' °C',' pp',' hPa'][i])).join(' · '):tr('wait10');
+ answer=tr(statusKey)+' · '+answer;
+ }
+ put8('answer10',answer);
+}
+$('novaToggle').onclick=()=>{
+ $('nova10').hidden=!$('nova10').hidden;
+ $('novaToggle').setAttribute('aria-expanded',String(!$('nova10').hidden));answer10();
+};
+for(let i=0;i<4;i++)$('qa'+i).onclick=()=>{novaTopic=i;answer10()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('nova10').hidden)$('novaToggle').onclick()});
+function draw10(lost){
+ const r=last||{};
+ $('labButton').hidden=viewer;
+ $('labButton').disabled=judgeOn;
+ $('labGo').disabled=judgeOn;
+ put8('labGo',tr(mode==='lab'?'end10':'begin10'));
+ $('voice').disabled=mode==='lab';
+ $('sim').disabled=mode==='lab'||mode==='simEnded';
+ knobs.forEach(k=>put8('name'+k,label10(k)));
+ const source={live:'Wi-Fi',usb:'USB',firebase:'Firebase',lab:tr('lab10'),simulation:tr('sim'),simEnded:tr('simEnded'),replay:tr('replay')}[mode];
+ put8('link10',lost?tr('lost8'):source||'—');
+ $('space10').dataset.state=lost||activeWarnings.length?'alarm':live8()&&good8()?'ok':'idle';
+ for(const k of highlights){
+ const line=$('line'+k);if(!line)continue;
+ const ys=history.slice(-36).map(v=>v[k]).filter(Number.isFinite);
+ const lo=Math.min(...ys),range=Math.max(.01,Math.max(...ys)-lo);
+ line.setAttribute('d',ys.length<2||lost||!Number.isFinite(r[k])?'':ys.map((v,i)=>(i?'L':'M')+(100*i/(ys.length-1)).toFixed(2)+' '+(23-20*(v-lo)/range).toFixed(2)).join(' '));
+ }
+ if(open9){
+ put8('lesson10',tr(lessonKeys[selected9])+'   ·   '+wires10[selected9]);
+ const fig=$('figure10');
+ const unavailable=lost||!flight||selected9&&r[status9[selected9]]!==true;
+ fig.dataset.chip=unavailable?'empty':String(selected9);
+ $('acc10').style.display=selected9===2&&!unavailable?'block':'none';
+ const x=90+Math.max(-62,Math.min(62,(r.accel_x||0)*4)),y=30-Math.max(-25,Math.min(25,(r.accel_y||0)*2.5));
+ $('arrow10').setAttribute('d','M90 30L'+x+' '+y);
+ $('tip10').setAttribute('cx',x);$('tip10').setAttribute('cy',y);
+ const value=[r.packet,r.pressure,r.roll,r.humidity][selected9];
+ const level=[(r.packet%10)*10,(r.pressure-350)/7.3,(r.roll+180)/3.6,r.humidity][selected9];
+ fig.style.setProperty('--level',Math.max(0,Math.min(100,level||0))+'%');
+ fig.style.setProperty('--turn',(Number.isFinite(r.roll)?r.roll:0)+'deg');
+ fig.style.setProperty('--heat',((r.dht_temperature||0)*2)+'%');
+ put8('figure10',unavailable?'—':num8(value,['',' hPa','°',' %'][selected9]));
+ }
+ answer10();
+}
+
 const labels9={
 spec9:'Hardware · L × W × H|हार्डवेयर · लंबाई × चौड़ाई × ऊँचाई|हार्डवेअर · लांबी × रुंदी × उंची',
 tray9:'Power bay|पावर खंड|वीज कप्पा',
@@ -722,7 +884,7 @@ $('open9').onclick=()=>{
  open9=!open9;$('parts9').hidden=!open9;
  $('cube').classList.toggle('split9',open9);
  $('open9').setAttribute('aria-pressed',String(open9));
- if(open9)pick9(selected9);
+ if(open9)pick9(selected9);else update8();
 };
 $('full9').onclick=async()=>{
  const panel=$('twin9');
@@ -731,6 +893,7 @@ $('full9').onclick=async()=>{
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('twin9').classList.remove('enlarged9')});
 function render9(f,live,lost){
+ draw10(lost);
  const r=last||{},span=f?f.packet-f.first+1:0;
  $('health9').innerHTML=paired(tr('gap9'),live&&span>0?Math.max(0,span-f.n)+' · '+Math.max(0,100*(1-f.n/span)).toFixed(1)+'%':'—')+
  paired(tr('up9'),num8(r.uptime_s,' s'))+paired(tr('heap9'),num8(r.free_heap/1024,' KiB'));
@@ -744,12 +907,12 @@ function render9(f,live,lost){
   $('pick'+i).textContent=(lost?'— ':bad?'✕ ':good?'✓ ':'')+c;
   boards9.style.setProperty('--chip'+i,color);
  });
- if(open9)put8('reading9',chips9[selected9]+' · '+(lost?tr('lost8'):fields[selected9].map(([k,u])=>tr(k)+' '+num8(valid(selected9?status9[selected9]:'',r[k])?r[k]:null,u)).join(' · ')));
+ if(open9)put8('reading9',chips9[selected9]+' · '+(lost?tr('lost8'):fields[selected9].map(([k,u])=>label10(k)+' '+num8(valid(selected9?status9[selected9]:'',r[k])?r[k]:null,u)).join(' · ')));
  const t=r.mission_time,base=history.find(a=>Math.abs(t-a.mission_time-300)<=2);
  const series=history.filter(a=>t-a.mission_time<=10&&a.mpu_status!==false).map(a=>a.total_acceleration).filter(Number.isFinite);
  const avg=series.reduce((a,b)=>a+b,0)/series.length;
  const sigma=series.length>=4?Math.sqrt(series.reduce((a,b)=>a+(b-avg)**2,0)/series.length):NaN;
- const delta=(k,u,s)=>paired('Δ '+tr(k),num8(base&&base[s]!==false&&valid(s,r[k])&&Number.isFinite(base[k])?r[k]-base[k]:null,u));
+ const delta=(k,u,s)=>paired('Δ '+label10(k),num8(base&&base[s]!==false&&valid(s,r[k])&&Number.isFinite(base[k])?r[k]-base[k]:null,u));
  $('trend9').innerHTML=lost?tr('lost8'):delta('humidity',' pp','dht_status')+delta('temperature',' °C','bmp_status')+delta('pressure',' hPa','bmp_status')+paired(tr('shake9'),num8(sigma,' m/s²')+(sigma>1?' · '+tr('odd9'):''));
  if(!lost&&r.mpu_status!==false&&Number.isFinite(r.total_acceleration)){
    // One-dimensional k-nearest-neighbor detector against recent prior samples.
@@ -776,6 +939,7 @@ document.addEventListener('fullscreenchange',()=>{
  if(tourFull9&&!document.fullscreenElement&&judgeOn)finishSimulation('simEnded');
 });
 function start9(){
+ $('nova10').hidden=true;$('novaToggle').setAttribute('aria-expanded','false');
  $('tour9').hidden=false;put8('quiet9',tr('mute9'));
  if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
  tourFull9=true;document.documentElement.requestFullscreen().catch(()=>{tourFull9=false});
@@ -889,7 +1053,7 @@ function stats9(){
  for(const [k,u] of Object.entries(measures9)){
  let min=Infinity,max=-Infinity,sum=0,n=0;
  for(const r of shown9)if(Number.isFinite(r[k])){min=Math.min(min,r[k]);max=Math.max(max,r[k]);sum+=r[k];n++}
- if(n)rows.push([tr(k)+' ('+u+')',...[min,sum/n,max].map(x=>+x.toFixed(2))]);
+ if(n)rows.push([label10(k)+' ('+u+')',...[min,sum/n,max].map(x=>+x.toFixed(2))]);
  }
  return rows;
 }
@@ -897,7 +1061,7 @@ function table9(){
  return '<table>'+stats9().map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+x+'</td>':'<th>'+x+'</th>').join('')+'</tr>').join('')+'</table>';
 }
 $('pdf9').onclick=()=>{
- $('paper').innerHTML='<h1>MiniSat · CS-01</h1><p></p>'+table9();
+ $('paper').innerHTML='<h1>MiniSat · MS-01</h1><p></p>'+table9();
  $('paper').querySelector('p').textContent=$('sessions9').selectedOptions[0].textContent;
  window.print();
 };
@@ -924,7 +1088,7 @@ for (const [name,axis,degrees] of faces) {
   face.className='satFace '+name;
   face.style.transform='rotate'+axis+'('+degrees+'deg) translateZ(var(--half))';
   face.innerHTML='<span class="cells"></span><span class="rail"></span>'+
-    (axis==='X'?'':'<span class="idPlate">CS-01</span>');
+    (axis==='X'?'':'<span class="idPlate">MS-01</span>');
   $('cube').append(face);
 }
 // Instrument details share the same local coordinate system as the six panels.

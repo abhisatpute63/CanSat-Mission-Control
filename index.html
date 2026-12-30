@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiniSat | Mission Control V9.0.0</title>
-<link rel="stylesheet" href="style.css?v=900">
-<meta name="description" content="Follow MiniSat CS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis.">
+<title>MiniSat | Mission Control V10.0.0</title>
+<link rel="stylesheet" href="style.css?v=1000">
+<meta name="description" content="Follow MiniSat MS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis.">
 <meta name="theme-color" content="#05080F">
 <meta property="og:type" content="website"><meta property="og:title" content="MiniSat | Mission Control">
-<meta property="og:description" content="Follow MiniSat CS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis."><meta property="og:url" content="https://abhisatpute63.github.io/CanSat-Mission-Control/">
+<meta property="og:description" content="Follow MiniSat MS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis."><meta property="og:url" content="https://abhisatpute63.github.io/CanSat-Mission-Control/">
 <meta property="og:image" content="https://abhisatpute63.github.io/CanSat-Mission-Control/preview.jpg"><meta property="og:image:alt" content="MiniSat enclosure, battery and sensor layout">
-<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="flight.css?v=900"><link rel="stylesheet" href="mission.css?v=900"></head>
-<body><div id="boot9" aria-hidden="true"><b>MINISAT</b> CS-01</div>
+<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="flight.css?v=1000"><link rel="stylesheet" href="mission.css?v=1000"><link rel="stylesheet" href="space.css?v=1000"></head>
+<body><div id="space10" aria-hidden="true"><i></i><b></b></div><div id="boot9" aria-hidden="true"><b>MINISAT</b> MS-01</div>
 <a class="skip" href="#main" data-t="skip">
 </a>
 <div id="feedback" role="status" aria-atomic="true"></div>
 <aside>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>MINISAT <small>MISSION SYSTEM / 09.0.0</small>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>MINISAT <small>MS-01 / DEEP SPACE</small>
 </div>
 <button id="menu8" aria-controls="nav" aria-expanded="false">☰</button><nav id="nav">
 </nav>
@@ -47,13 +47,14 @@
 <p id="notice" role="status"></p>
 <div id="banner8" hidden role="alert"></div>
 <div class="line8" id="guideTop"><span id="hint8" data-t="hint8"></span>
-<button id="exitViewer" data-t="readerExit" hidden></button><button id="judge" data-t="judge"></button><button id="voice" aria-pressed="false" data-t="voice"></button>
+<button id="exitViewer" data-t="readerExit" hidden></button><button id="labButton" data-t="lab10" aria-expanded="false"></button><button id="judge" data-t="judge"></button><button id="voice" aria-pressed="false" data-t="voice"></button>
 <button id="endReplay" hidden data-t="endReplay"></button>
 <span id="offline8" hidden data-t="offline8"></span></div>
 <div id="tour9" hidden><img src="viewer.svg" alt="MiniSat QR"><span id="story9" aria-live="polite"></span><button id="quiet9"></button><button id="exit9" data-t="stop"></button></div>
 <section id="overview" class="page"><div id="explain" hidden></div>
 <div id="landed8" hidden><button id="openSummary" data-t="summary"></button><span id="quick"></span></div>
 
+<article id="labPanel" hidden><div class="tools9"><strong data-t="labTitle"></strong><button id="labGo" data-t="begin10"></button><button id="labDefault" data-t="default10"></button></div><p data-t="labNote"></p><div class="ranges10"><label><span id="nametemperature"></span> <output id="valtemperature">26</output> °C<input type="range" id="labtemperature" min="0" max="50" value="26"></label><label><span id="namehumidity"></span> <output id="valhumidity">55</output> %<input type="range" id="labhumidity" min="10" max="95" value="55"></label><label><span id="namepressure"></span> <output id="valpressure">950</output> hPa<input type="range" id="labpressure" min="350" max="1080" value="950"></label><label><span id="nameroll"></span> <output id="valroll">0</output> °<input type="range" id="labroll" min="-180" max="180" value="0"></label><label><span id="namepitch"></span> <output id="valpitch">0</output> °<input type="range" id="labpitch" min="-90" max="90" value="0"></label><label><span id="nameyaw"></span> <output id="valyaw">0</output> °<input type="range" id="labyaw" min="-180" max="180" value="0"></label></div><div class="tools9"><label><span data-t="fault10"></span> <select id="labFault"><option value="" data-t="normal10"></option><option value="bmp">BMP280</option><option value="mpu">MPU6500</option><option value="dht">DHT11</option></select></label><label><input type="checkbox" id="labLoss"> <span data-t="loss10"></span></label></div></article><div id="path10"><button id="sensor10" data-t="sensors10"></button><i></i><button id="cpu10">ESP32</button><i></i><b id="link10">—</b><i></i><b>MS-01</b></div>
 <div class="console">
 <div class="leftStack">
 <article><h2 data-t="atmosphere"></h2><div class="readouts" id="metrics"></div></article>
@@ -65,12 +66,12 @@
 </article>
 </div>
 <section id="twin9" class="modelPanel" aria-labelledby="modelTitle">
-  <h2 id="modelTitle"><span>CS-01</span> / <span data-t="orientation"></span></h2>
+  <h2 id="modelTitle"><span>MS-01</span> / <span data-t="orientation"></span></h2>
   <div class="modelStage" id="stage" role="group" tabindex="0" aria-labelledby="modelTitle" aria-describedby="orbitHelp">
-    <div class="orbitDial"></div>
+    <div class="orbitDial"></div><div id="scan10"></div><div class="vectors10" aria-hidden="true"><b>X</b><b>Y</b><b>Z</b></div>
     <div class="scene"><div class="camera" id="camera" aria-hidden="true"><div class="cube" id="cube"></div></div></div>
   </div>
-  <div class="viewBar">
+  <div class="tools9 looks10"><button id="solid10" data-t="solid10" aria-pressed="true"></button><button id="holo10" data-t="holo10"></button><button id="wire10" data-t="wire10"></button></div><div class="viewBar">
 <button id="open9" aria-pressed="false" data-t="inside9"></button><button id="full9" data-t="screen9"></button>
     <span id="orbitHelp" data-t="orbitHelp"></span>
     <button id="far"><span aria-hidden="true">−</span><span class="zoomLabel" data-t="farther"></span></button>
@@ -79,7 +80,7 @@
     <button id="guides" data-t="guides" aria-pressed="true"></button>
     <button id="homeCamera" data-t="homeView"></button>
   </div>
-  <div id="parts9" hidden><div class="tools9"><button id="pick0">ESP32</button><button id="pick1">BMP280</button><button id="pick2">MPU6500</button><button id="pick3">DHT11</button></div><output id="reading9"></output><small data-t="layout9"></small></div>
+  <div id="parts9" hidden><div class="tools9"><button id="pick0">ESP32</button><button id="pick1">BMP280</button><button id="pick2">MPU6500</button><button id="pick3">DHT11</button></div><output id="reading9"></output><svg id="acc10" viewBox="0 0 180 60" aria-hidden="true"><path stroke="currentColor" opacity=".35" d="M25 30H155M90 0V60"/><path id="arrow10" stroke="var(--accent)" stroke-width="3"/><circle id="tip10" r="4" fill="var(--orange)"/></svg><div id="figure10"></div><div id="lesson10"></div><small data-t="layout9"></small></div>
 <span id="modelSource" hidden></span>
 </section>
 <div class="rightStack">
@@ -233,8 +234,10 @@
 <strong data-t="amitRole"></strong>
 <p data-t="amitBio"></p></div></article>
 </div>
-<article class="missionIntro">
-<span class="role8">MiniSat · CS-01</span>
+<article class="showcase10"><span class="role8">Sa.Re. Patil Institute of Technology, Shirol · Computer Science and Engineering</span>
+<h2>MS-01 · Explore. Observe. Discover.</h2>
+<div class="gallery10"><button id="gallery0"><svg viewBox="0 0 180 106" aria-hidden="true"><g transform="translate(90 53)"><path transform="translate(0 -20)" d="M-47 0 0 -22 47 0 0 22Z M-47 0v40l47 22 47-22V0 M0 22v40 M-24 -11 24 11M24 -11 -24 11"/></g></svg><span data-t="solid10"></span></button><button id="gallery1"><svg viewBox="0 0 180 106" aria-hidden="true"><g transform="translate(90 53)"><path transform="translate(0 -24)" d="M-47 0 0 -22 47 0 0 22Z M-47 0v4l47 22 47-22V0 M0 22v4 M-24 -11 24 11M24 -11 -24 11"/><path transform="translate(0 0)" d="M-47 0 0 -22 47 0 0 22Z M-47 0v4l47 22 47-22V0 M0 22v4 M-24 -11 24 11M24 -11 -24 11"/><path transform="translate(0 24)" d="M-47 0 0 -22 47 0 0 22Z M-47 0v4l47 22 47-22V0 M0 22v4 M-24 -11 24 11M24 -11 -24 11"/></g></svg><span data-t="inside9"></span></button><button id="gallery2"><svg viewBox="0 0 180 106" aria-hidden="true"><g transform="translate(90 53)"><path transform="translate(0 -18)" d="M-47 0 0 -22 47 0 0 22Z M-47 0v36l47 22 47-22V0 M0 22v36 M-24 -11 24 11M24 -11 -24 11"/><path transform="translate(0 -6)" d="M-47 0 0 -22 47 0 0 22Z M-47 0v12l47 22 47-22V0 M0 22v12 M-24 -11 24 11M24 -11 -24 11"/><path transform="translate(0 6)" d="M-47 0 0 -22 47 0 0 22Z M-47 0v12l47 22 47-22V0 M0 22v12 M-24 -11 24 11M24 -11 -24 11"/></g></svg><span data-t="wire10"></span></button></div></article><article class="missionIntro">
+<span class="role8">MiniSat · MS-01</span>
 <h2 data-t="purposeTitle"></h2>
 <p data-t="purposeText"></p>
 </article>
@@ -244,7 +247,7 @@
 <article class="project9"><h2 data-t="brief9"></h2><div class="brief9"><div><strong data-t="problem9"></strong><p data-t="problemBody9"></p></div><div><strong data-t="goal9"></strong><p data-t="goalBody9"></p></div><div><strong data-t="how9"></strong><p data-t="howBody9"></p></div><div><strong data-t="use9"></strong><p data-t="useBody9"></p></div><div><strong data-t="cost9"></strong><p data-t="costBody9"></p></div><div><strong data-t="future9"></strong><p data-t="futureBody9"></p></div></div>
 <h3 data-t="spec9"></h3><div class="brief9"><p>ESP32 + shield<br><b>75 × 65 × 35 mm</b></p><p>BMP280<br><b>18 × 15 × 15 mm</b></p><p>MPU6500<br><b>25 × 20 × 15 mm</b></p><p>DHT11<br><b>35 × 18 × 20 mm</b></p></div>
 <h3 data-t="circuit9"></h3><div class="circuit9"><b>ESP32</b><div><p>3V3 / GND ─── VCC / GND · 3.3 V</p><p>GPIO 21 / 22 ─── SDA / SCL ┬ BMP280 · 0x76<br> └ MPU6500 · 0x68</p><p>GPIO 27 ─── DATA · DHT11</p></div></div>
-<h3 data-t="timeline9"></h3><p data-t="dates9"></p></article>
+<h3 data-t="timeline9"></h3><p data-t="dates9"></p><div class="timeline10"><button id="milestone0" data-t="health"></button><button id="milestone1">Firebase</button><button id="milestone2">USB</button><button id="milestone3" data-t="documentation"></button></div></article>
 <article><img class="qr9" src="viewer.svg" alt="MiniSat viewer QR"><h2 data-t="field"></h2><p data-t="offlineInfo"></p><p id="cacheState" role="status"></p><button id="share" data-t="share"></button><p data-t="readerInfo"></p><a id="shareURL"></a></article>
 </section>
 <section id="settings" class="page" hidden>
@@ -293,7 +296,7 @@
 <p data-t="simHelp">
 </p>
 </article>
-</section>
+<article><h2 data-t="widgets10"></h2><div class="tools9"><label><input checked type="checkbox" id="widget0"><span data-t="atmosphere"></span></label><label><input checked type="checkbox" id="widget1"><span data-t="health"></span></label><label><input checked type="checkbox" id="widget2"><span data-t="motion"></span></label><label><input checked type="checkbox" id="widget3"><span data-t="gauges"></span></label><label><input checked type="checkbox" id="widget4"><span data-t="analysis9"></span></label></div></article></section>
 <footer><div class="design-credit">
   <span class="credit-label" data-t="designCredit">Designed by</span>
   <strong>Abhijeet Krishnat Satpute</strong>
@@ -301,8 +304,8 @@
 </div>
 <span data-t="footer"></span>
 </footer>
-</main><div id="paper"></div>
-<script src="app.js?v=900">
+<section id="nova10" hidden><h2>NOVA · MS-01</h2><div class="tools9"><button id="qa0" data-t="read10"></button><button id="qa1" data-t="changes10"></button><button id="qa2" data-t="how9"></button><button id="qa3" data-t="sensors10"></button></div><p id="answer10"></p></section><button id="novaToggle" aria-expanded="false" aria-controls="nova10">✦ NOVA</button></main><div id="paper"></div>
+<script src="app.js?v=1000">
 </script>
 </body>
 </html>
