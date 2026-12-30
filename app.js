@@ -5,13 +5,13 @@ const dict={
  title:['Mission control','मिशन नियंत्रण','मोहिम नियंत्रण'],subtitle:['Atmospheric research • Telemetry station','वायुमंडलीय अनुसंधान • टेलीमेट्री केंद्र','वातावरणीय संशोधन • टेलिमेट्री केंद्र'],connect:['Connect','जोड़ें','जोडा'],disconnect:['Disconnect','कनेक्शन हटाएँ','जोडणी तोडा'],sim:['Simulation','सिमुलेशन','अनुकरण'],orientation:['3D orientation','त्रिआयामी अभिविन्यास','त्रिमितीय अभिमुखता'],horizon:['Artificial horizon','कृत्रिम क्षितिज','कृत्रिम क्षितिज'],health:['Sensor health','सेंसर स्थिति','सेन्सर स्थिती'],recording:['Mission recording','मिशन रिकॉर्डिंग','मोहिम नोंदणी'],record:['Record','रिकॉर्ड करें','नोंद सुरू'],stop:['Stop','रोकें','थांबवा'],csv:['Export CSV','CSV डाउनलोड','CSV डाउनलोड'],footer:['Local telemetry • Estimated attitude • Simulation is synthetic','स्थानीय टेलीमेट्री • अनुमानित अभिविन्यास • कृत्रिम डेटा','स्थानिक टेलिमेट्री • अंदाजित अभिमुखता • कृत्रिम डेटा'],offline:['Disconnected','डिस्कनेक्टेड','जोडणी नाही'],connecting:['Connecting','जुड़ रहा है','जोडणी सुरू'],live:['Connected','कनेक्टेड','जोडणी झाली'],simulation:['SIMULATION • Synthetic data','सिमुलेशन • कृत्रिम डेटा','अनुकरण • कृत्रिम डेटा'],stale:['Stale telemetry','पुराना डेटा','जुना डेटा'],error:['Connection failed. Check URL, network and browser permissions.','कनेक्शन विफल। URL, नेटवर्क और ब्राउज़र अनुमति जाँचें।','जोडणी अयशस्वी. URL, नेटवर्क आणि ब्राउझर परवानगी तपासा.'],mixed:['HTTPS hosting may block local HTTP. Use local hosting or an HTTPS bridge.','HTTPS स्थानीय HTTP को रोक सकता है। स्थानीय होस्टिंग या HTTPS ब्रिज उपयोग करें।','HTTPS स्थानिक HTTP रोखू शकते. स्थानिक होस्टिंग किंवा HTTPS ब्रिज वापरा.'],invalid:['Enter a valid HTTP(S) URL.','सही HTTP(S) URL डालें।','योग्य HTTP(S) URL द्या.'],ok:['OK','ठीक','ठीक'],bad:['ERROR','त्रुटि','त्रुटी'],READY:['READY','तैयार','तयार'],ASCENDING:['ASCENDING','ऊपर जा रहा','वर जात आहे'],DESCENDING:['DESCENDING','नीचे आ रहा','खाली येत आहे'],LANDED:['LANDED','उतर गया','उतरले'],STATIONARY:['STATIONARY','स्थिर','स्थिर'],'SENSOR ERROR':['SENSOR ERROR','सेंसर त्रुटि','सेन्सर त्रुटी']};
 Object.assign(dict,{
  overview:['Overview','अवलोकन','आढावा'],atmosphere:['Atmospheric data','वायुमंडलीय डेटा','वातावरणीय डेटा'],motion:['Motion analysis','गति विश्लेषण','गती विश्लेषण'],logs:['Mission logs','मिशन लॉग','मोहिम नोंदी'],settings:['Settings','सेटिंग्स','सेटिंग्ज'],theme:['Switch theme','थीम बदलें','थीम बदला'],alerts:['Warnings','चेतावनियाँ','इशारे'],connection:['Connection settings','कनेक्शन सेटिंग्स','जोडणी सेटिंग्ज'],endpointLabel:['Telemetry URL','टेलीमेट्री URL','टेलिमेट्री URL'],retryLabel:['Automatic reconnection','स्वचालित पुनः कनेक्शन','स्वयंचलित पुनर्जोडणी'],heightLabel:['Peak altitude (m)','अधिकतम ऊँचाई (m)','कमाल उंची (m)'],speedLabel:['Descent speed (m/s)','अवरोहण गति (m/s)','उतरण्याचा वेग (m/s)'],durationLabel:['Mission duration (s)','मिशन अवधि (s)','मोहिम कालावधी (s)'],simHelp:['Duration must exceed altitude divided by descent speed.','अवधि ऊँचाई / अवरोहण गति से अधिक होनी चाहिए।','कालावधी उंची / उतरण्याचा वेग यापेक्षा जास्त हवा.'],packetLabel:['Packet','पैकेट','पॅकेट'],timeLabel:['Time (s)','समय (s)','वेळ (s)'],altLabel:['Altitude (m)','ऊँचाई (m)','उंची (m)'],sourceLabel:['Source','स्रोत','स्रोत'],zoom:['Zoom','ज़ूम','झूम'],full:['Fullscreen','पूर्ण स्क्रीन','पूर्ण स्क्रीन'],latest:['Latest','नवीनतम','नवीनतम'],weak:['Weak Wi-Fi signal','कमज़ोर Wi-Fi सिग्नल','कमकुवत Wi-Fi सिग्नल'],abnormal:['Abnormal sensor reading','असामान्य सेंसर रीडिंग','असामान्य सेन्सर मूल्य'],clear:['No active warnings','कोई चेतावनी नहीं','सक्रिय इशारे नाहीत'],failed:['Sensor failure','सेंसर विफल','सेन्सर बिघाड']});
-let page='overview', events=[], activeWarnings=[], profile={height:300,speed:8.6,duration:60};const pages=['overview','atmosphere','motion','logs','review','documentation','about','settings'];const views=Array.from({length:8},()=>({zoom:1,offset:0}));
+let page='overview', events=[], activeWarnings=[], profile={height:300,speed:8.6,duration:60};const pages=['overview','atmosphere','motion','logs','review','documentation','about','settings'];const tabs=pages.filter(p=>p!=='review');const views=Array.from({length:8},()=>({zoom:1,offset:0}));
 // Store each view separately. No credentials or telemetry go into browser storage.
 const offsets = {};
 let restoring = true;
 try {
   const saved = JSON.parse(sessionStorage.getItem('cansat.views') || '{}');
-  if (pages.includes(saved.page)) page = saved.page;
+  if (tabs.includes(saved.page)) page = saved.page;
   Object.assign(offsets, saved.offsets);
 } catch {}
 if(['#about','#documentation'].includes(location.hash))page=location.hash.slice(1);
@@ -29,7 +29,7 @@ function navigate(p) {
   if (changed) remember();
   page = p;
   for (const k of pages) $(k).hidden = k !== p;
-  $('pageTitle').textContent = tr(p);
+  $('pageTitle').textContent = tr(p==='review'?'summary':p);
   $('metrics').hidden = p !== 'overview';
   $('metrics').style.display = p === 'overview' ? '' : 'none';
   for (const b of $('nav').children) {
@@ -44,7 +44,7 @@ function navigate(p) {
 }
 function nav() {
   if (!$('nav').children.length) {
-    for (const p of pages) {
+    for (const p of tabs) {
       const b = document.createElement('button');
       b.dataset.page = p;
       b.onclick = () => {navigate(p);closeMenu8()};
@@ -66,7 +66,7 @@ $('nav').onkeydown = e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !document.fullscreenElement &&
       !e.target.matches('input,select,textarea,[contenteditable]')) {
-    $('nav').querySelector('[aria-current]').focus();
+    ($('nav').querySelector('[aria-current]') || $('nav').children[0]).focus();
   }
 });
 
@@ -419,7 +419,7 @@ leadBio:'Abhijeet leads the MiniSat team. He coordinates the ESP32 sensor setup,
  readEvery:'Readings every 20 seconds|हर 20 सेकंड में रीडिंग|दर 20 सेकंदांनी रीडिंग',
  readerExit:'Sign out|साइन आउट|साइन आउट',
 local8:'Local Wi-Fi|स्थानीय वाई-फाई|स्थानिक वाय-फाय',
-review:'Flight review|उड़ान समीक्षा|उड्डाण आढावा',about:'About|परिचय|परिचय',
+about:'About|परिचय|परिचय',
 summary:'Landing summary|लैंडिंग सारांश|लँडिंग सारांश',reportBtn:'Print / Save PDF|प्रिंट / PDF सहेजें|प्रिंट / PDF जतन करा',
 csvHint:'Load one saved flight to replay, or two to compare. Use one mission per CSV.|रीप्ले के लिए एक उड़ान या तुलना के लिए दो फ़ाइलें चुनें। हर CSV में एक उड़ान रखें।|रिप्लेसाठी एक किंवा तुलनेसाठी दोन फाइल निवडा. प्रत्येक CSV मध्ये एक उड्डाण ठेवा.',
 fileA:'Flight A · CSV|उड़ान A · CSV|उड्डाण A · CSV',fileB:'Flight B · CSV|उड़ान B · CSV|उड्डाण B · CSV',
