@@ -391,6 +391,9 @@ durveshBio:'Durvesh uses React.js, HTML, CSS and JavaScript to build responsive 
 amitRole:'Aspiring Software Developer|सॉफ्टवेयर विकास के विद्यार्थी|सॉफ्टवेअर विकासाचे विद्यार्थी',
 amitBio:'Amit studied C and C++ and completed a web development internship during his diploma. He enjoys solving programming problems and learning new web technologies.|अमित ने C और C++ का अध्ययन किया और डिप्लोमा के दौरान वेब डेवलपमेंट में इंटर्नशिप की। उन्हें प्रोग्रामिंग की समस्याएँ हल करना और नई वेब तकनीकें सीखना पसंद है।|अमित यांनी C आणि C++ चा अभ्यास केला आणि पदविकेच्या शिक्षणादरम्यान वेब डेव्हलपमेंटमध्ये इंटर्नशिप केली. त्यांना प्रोग्रामिंगमधील समस्या सोडवायला आणि नवीन वेब तंत्रज्ञान शिकायला आवडते.',
 
+leadPhone:'Phone|फ़ोन|फोन',
+leadEmail:'Email|ईमेल|ईमेल',
+leadRepo:'GitHub repository|GitHub रिपॉज़िटरी|GitHub रिपॉझिटरी',
 teamLead:'Team Leader|टीम लीडर|संघप्रमुख',
 leadBio:'Abhijeet leads the MiniSat team. He coordinates the ESP32 sensor setup, wireless telemetry and development of the 3D mission dashboard.|अभिजीत मिनीसैट टीम का नेतृत्व करते हैं। वे ESP32 सेंसर सेटअप, वायरलेस टेलीमेट्री और 3D मिशन डैशबोर्ड के विकास का समन्वय करते हैं।|अभिजीत मिनीसॅट संघाचे नेतृत्व करतात. ते ESP32 सेन्सरची जोडणी, वायरलेस टेलिमेट्री आणि 3D मिशन डॅशबोर्डच्या विकासाचे समन्वय करतात.',
  readEvery:'Readings every 20 seconds|हर 20 सेकंड में रीडिंग|दर 20 सेकंदांनी रीडिंग',
