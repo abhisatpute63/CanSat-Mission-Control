@@ -14,8 +14,8 @@ try {
   if (pages.includes(saved.page)) page = saved.page;
   Object.assign(offsets, saved.offsets);
 } catch {}
-if(location.hash==='#documentation')page='documentation';
-window.addEventListener('hashchange',()=>{if(location.hash==='#documentation')navigate('documentation')});
+if(['#about','#documentation'].includes(location.hash))page=location.hash.slice(1);
+window.addEventListener('hashchange',()=>{if(['#about','#documentation'].includes(location.hash))navigate(location.hash.slice(1))});
 function remember() {
   if (restoring) return;
   offsets[page] = window.scrollY;
@@ -387,6 +387,15 @@ $('sim').onclick=()=>{if(mode==='simEnded'||viewer)return;if(mode==='simulation'
 $('record').onclick=()=>{recording=true;$('count').textContent='● '+rows.length;$('record').disabled=true;$('stop').disabled=false;$('stop').focus({preventScroll:true});feedback(tr('started'));};$('stop').onclick=()=>{recording=false;$('count').textContent=rows.length;$('record').disabled=false;$('stop').disabled=true;$('record').focus({preventScroll:true});feedback(tr('stopped'));};$('csv').onclick=()=>{if(!rows.length)return feedback(tr('empty'));feedback(tr('exported'));const keys=[...new Set(rows.flatMap(Object.keys))].filter(k=>/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(k)),esc=v=>'"'+String(typeof v==='string'&&/^\s*[=+@-]/.test(v)?"'"+v:v??'').replaceAll('"','""')+'"';const csv=[keys.join(','),...rows.map(r=>keys.map(k=>esc(r[k])).join(','))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='MiniSat_telemetry.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 // Flight tools share the existing source generation and recording lifecycle.
 const words8={
+purposeTitle:'How a satellite sends data to the ground|उपग्रह से ज़मीन तक डेटा कैसे पहुँचता है|उपग्रहाकडून जमिनीवर माहिती कशी पोहोचते',
+purposeText:'MiniSat is a classroom satellite model. Students can tilt the model and watch its 3D image turn, or lift it and see how changes in air pressure affect the estimated height. Each experiment follows a sensor reading from the onboard computer to the ground station.|मिनीसैट कक्षा में प्रयोग के लिए बनाया गया उपग्रह मॉडल है। इसे झुकाने पर विद्यार्थी इसका 3D रूप घूमते हुए देख सकते हैं। इसे ऊपर उठाकर वे देख सकते हैं कि वायुदाब में बदलाव से ऊँचाई का अनुमान कैसे बदलता है। इन प्रयोगों से पता चलता है कि सेंसर का डेटा मॉडल के कंप्यूटर से ग्राउंड स्टेशन तक कैसे पहुँचता है।|मिनीसॅट हे वर्गातील प्रयोगांसाठी तयार केलेले उपग्रहाचे प्रतिरूप आहे. ते झुकवल्यावर विद्यार्थ्यांना पडद्यावरील 3D प्रतिमा फिरताना दिसते. ते वर उचलल्यावर हवेच्या दाबातील बदलाचा उंचीच्या अंदाजावर कसा परिणाम होतो हे पाहता येते. या प्रयोगांतून सेन्सरची माहिती प्रतिरूपातील संगणकाकडून भूस्थानकापर्यंत कशी पोहोचते हे समजते.',
+currentBuild:'Current dashboard · One ESP32|वर्तमान डैशबोर्ड · एक ESP32|सध्याचा डॅशबोर्ड · एक ESP32',
+published821:'Published research|प्रकाशित शोध|प्रकाशित संशोधन',
+issue821:'15 December 2026 · Volume 4, Issue 12 · pp. d103–d107|15 दिसंबर 2026 · खंड 4, अंक 12 · पृष्ठ d103–d107|15 डिसेंबर 2026 · खंड 4, अंक 12 · पृष्ठे d103–d107',
+design821:'The paper describes a prototype built for about ₹1,700. One ESP32 sent readings from the DHT11, BMP180 and MPU6050 over a 433 MHz radio link. A second ESP32 checked each 28-byte packet for errors using CRC-8 before forwarding the readings to the Satboard dashboard.|शोधपत्र में लगभग ₹1,700 की लागत वाले मॉडल का वर्णन है। एक ESP32 ने DHT11, BMP180 और MPU6050 का डेटा 433 MHz रेडियो से भेजा। दूसरे ESP32 ने हर 28 बाइट के पैकेट में CRC-8 से त्रुटियों की जाँच की और डेटा Satboard डैशबोर्ड को भेजा।|शोधनिबंधात सुमारे ₹1,700 खर्चाच्या प्रतिरूपाचे वर्णन आहे. एका ESP32 ने DHT11, BMP180 आणि MPU6050 ची माहिती 433 MHz रेडिओद्वारे पाठवली. दुसऱ्या ESP32 ने प्रत्येक 28 बाइटच्या पॅकेटमधील त्रुटी CRC-8 वापरून तपासल्या आणि माहिती Satboard डॅशबोर्डला पाठवली.',
+test821:'Packets received at 50 m in the published radio test|प्रकाशित रेडियो परीक्षण में 50 मीटर पर मिले पैकेट|प्रकाशित रेडिओ चाचणीत 50 मीटरवर मिळालेली पॅकेट',
+clear821:'Clear line of sight|बिना रुकावट|कोणताही अडथळा नसताना',
+walls821:'Through four walls|चार दीवारों के पार|चार भिंतींच्या पलीकडे',
 documentation:'Documentation|दस्तावेज़|दस्तऐवज',
 publicationInfo:'Volume 4 · Issue 12 · December 2026 · pp. d103–d107|खंड 4 · अंक 12 · दिसंबर 2026 · पृष्ठ d103–d107|खंड 4 · अंक 12 · डिसेंबर 2026 · पृष्ठे d103–d107',
 paperTitle:'Research paper|शोध पत्र|शोधनिबंध',
