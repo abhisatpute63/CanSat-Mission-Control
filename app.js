@@ -6,7 +6,7 @@ const dict={
 Object.assign(dict,{
  overview:['Overview','अवलोकन','आढावा'],atmosphere:['Atmospheric data','वायुमंडलीय डेटा','वातावरणीय डेटा'],motion:['Motion analysis','गति विश्लेषण','गती विश्लेषण'],logs:['Mission logs','मिशन लॉग','मोहिम नोंदी'],settings:['Settings','सेटिंग्स','सेटिंग्ज'],theme:['Switch theme','थीम बदलें','थीम बदला'],alerts:['Warnings','चेतावनियाँ','इशारे'],connection:['Connection settings','कनेक्शन सेटिंग्स','जोडणी सेटिंग्ज'],endpointLabel:['Telemetry URL','टेलीमेट्री URL','टेलिमेट्री URL'],retryLabel:['Automatic reconnection','स्वचालित पुनः कनेक्शन','स्वयंचलित पुनर्जोडणी'],heightLabel:['Peak altitude (m)','अधिकतम ऊँचाई (m)','कमाल उंची (m)'],speedLabel:['Descent speed (m/s)','अवरोहण गति (m/s)','उतरण्याचा वेग (m/s)'],durationLabel:['Mission duration (s)','मिशन अवधि (s)','मोहिम कालावधी (s)'],simHelp:['Duration must exceed altitude divided by descent speed.','अवधि ऊँचाई / अवरोहण गति से अधिक होनी चाहिए।','कालावधी उंची / उतरण्याचा वेग यापेक्षा जास्त हवा.'],packetLabel:['Packet','पैकेट','पॅकेट'],timeLabel:['Time (s)','समय (s)','वेळ (s)'],altLabel:['Altitude (m)','ऊँचाई (m)','उंची (m)'],sourceLabel:['Source','स्रोत','स्रोत'],zoom:['Zoom','ज़ूम','झूम'],full:['Fullscreen','पूर्ण स्क्रीन','पूर्ण स्क्रीन'],latest:['Latest','नवीनतम','नवीनतम'],weak:['Weak Wi-Fi signal','कमज़ोर Wi-Fi सिग्नल','कमकुवत Wi-Fi सिग्नल'],abnormal:['Abnormal sensor reading','असामान्य सेंसर रीडिंग','असामान्य सेन्सर मूल्य'],clear:['No active warnings','कोई चेतावनी नहीं','सक्रिय इशारे नाहीत'],failed:['Sensor failure','सेंसर विफल','सेन्सर बिघाड']});
 let page='overview', events=[], activeWarnings=[], profile={height:300,speed:8.6,duration:60};const pages=['overview','atmosphere','motion','logs','review','documentation','about','settings'];const tabs=pages.filter(p=>p!=='review');const views=Array.from({length:8},()=>({zoom:1,offset:0}));
-// Store each view separately. No credentials or telemetry go into browser storage.
+// Store each view separately. Only view state goes into sessionStorage. Local readings use IndexedDB.
 const offsets = {};
 let restoring = true;
 try {
@@ -38,7 +38,7 @@ function navigate(p) {
     if (current) b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
   }
-  if (page === "logs") renderWindow(true);
+  if (page === "logs") {renderWindow(true);list9()}
   draw();
   if (changed || restoring) window.scrollTo(0, offsets[p] || 0);
 }
@@ -256,7 +256,7 @@ instruments(last || {});
 const cards=configs.map((keys,i)=>`<article><h2>${labels[i][lang]} (${units[i]})</h2><div class="charttools"><button aria-label="${labels[i][lang]} · ${tr('zoom')} +" data-z="${i}">${tr('zoom')} +</button><button aria-label="${labels[i][lang]} · ${tr('zoom')} −" data-out="${i}">−</button><input type="range" min="0" max="100" value="${views[i].offset}" data-offset="${i}" aria-label="${labels[i][lang]} · ${tr('timeLabel')}"><button aria-label="${labels[i][lang]} · ${tr('full')}" data-full="${i}">${tr('full')}</button></div><canvas aria-label="${labels[i][lang]} (${units[i]})" id="c${i}"></canvas><div class="legend">${keys.map((k,j)=>`<span style="color:${plot(j)}">${k}</span>`).join('')}</div></article>`);$('overviewCharts').innerHTML=cards.slice(0,2).join('');$('atmosCharts').innerHTML=cards.slice(2,5).join('');$('motionCharts').innerHTML=cards.slice(5).join('');document.querySelectorAll('[data-z],[data-out],[data-full],[data-offset]').forEach(b=>{if(b.dataset.offset!==undefined)b.oninput=()=>{views[+b.dataset.offset].offset=+b.value;draw()};else b.onclick=()=>{if(b.dataset.full!==undefined){const a=b.closest('article');if(document.fullscreenElement)document.exitFullscreen();else a.requestFullscreen?.().catch(()=>{});}else{const i=+(b.dataset.z??b.dataset.out);views[i].zoom=Math.max(1,Math.min(32,views[i].zoom*(b.dataset.z!==undefined?2:.5)));draw();feedback(labels[i][lang]+' · '+views[i].zoom+'×')}}});}
 function show(r){for(const [k] of visibleMetrics){const v=r[k];$('m_'+k).textContent=Number.isFinite(v)?(k==='packet'?v:v.toFixed(2)):v==null?'—':tr(v);}instruments(r);attitude(r);}
 function draw(){configs.forEach((keys,i)=>{const c=$('c'+i);if(!c||!c.clientWidth)return;const w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;const count=Math.max(2,Math.ceil(history.length/views[i].zoom)),end=Math.max(count,history.length-Math.round((history.length-count)*views[i].offset/100)),visible=history.slice(Math.max(0,end-count),end);c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.scale(d,d);const vals=visible.flatMap(r=>keys.map(k=>r[k])).filter(Number.isFinite);if(!vals.length)return;let lo=Math.min(...vals),hi=Math.max(...vals);if(lo===hi){lo-=.5;hi+=.5}const pad=(hi-lo)*.1;lo-=pad;hi+=pad;const l=48,b=h-22,right=w-8;ctx.font='12px system-ui';for(let j=0;j<5;j++){const y=8+(b-8)*j/4;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--grid');ctx.beginPath();ctx.moveTo(l,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--muted');ctx.fillText((hi-(hi-lo)*j/4).toFixed(1),0,y+3)}const t0=visible[0].mission_time,t1=visible.at(-1).mission_time;keys.forEach((k,j)=>{ctx.beginPath();ctx.strokeStyle=getComputedStyle(c).getPropertyValue("--plot-"+j).trim();ctx.lineWidth=2;let active=false;for(const r of visible){if(!Number.isFinite(r[k])){active=false;continue}const x=l+(right-l)*(r.mission_time-t0)/Math.max(1,t1-t0),y=b-(b-8)*(r[k]-lo)/(hi-lo);if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true}ctx.stroke()});ctx.fillText(t0.toFixed(0)+'s',l,h-4);ctx.textAlign='right';ctx.fillText(t1.toFixed(0)+'s',right,h-4)});}
-function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&r.mission_time<last.mission_time)history=[];capture8(r);last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();update8();}
+function accept(r){if(last&&r.packet===last.packet&&r.mission_time===last.mission_time)return;if(last&&(r.mission_time<last.mission_time||r.packet<last.packet))history=[];capture8(r);save9(r);last=r;fresh=Date.now();history.push(r);if(history.length>3600)history.shift();if(recording){rows.push({...r,source:mode,received_at:new Date().toISOString()});$('count').textContent='● '+rows.length;}show(r);warnings(r);draw();update8();}
 Object.assign(dict,{
   usb:['USB serial','USB सीरियल','USB सीरियल'],
   usbLive:['USB • Live','USB • लाइव','USB • थेट'],
@@ -297,6 +297,7 @@ $('simReset').onclick=()=>{
   $('sim').focus({preventScroll:true});
 };
 function finishSimulation(key){
+ end9();judgeOn=false;
   const moveFocus=document.activeElement===$('sim');
   clearTimeout(timer);
   generation++;
@@ -455,6 +456,7 @@ function closeMenu8(){
   $('nav').classList.remove('open8');
 }
 function clear8(next){
+ end9();token9=null;active9=null;remote9=[];request9++;choice9='';shown9=[];controls9();put8('stats9','');if(page==='logs')list9();
   flight=null;alarm=false;judgeOn=next==='simulation'&&demoRequest;demoRequest=false;
   nextReading=0;spokenFrame=null;window.speechSynthesis?.cancel();
   $('links8').open=false;
@@ -494,8 +496,8 @@ function readValues(full=false){
  spokenFrame=last;
  speak8(readingText(full));
 }
-function speak8(text){
-  if(!voiceOn)return;
+function speak8(text,guide=false){
+  if(!voiceOn&&!guide)return;
   const synth=window.speechSynthesis;
   if(!synth||!window.SpeechSynthesisUtterance){feedback(tr('speakFail'));return}
   const u=new SpeechSynthesisUtterance(text);
@@ -526,6 +528,7 @@ function update8(){
  const f=flight,state=f?.state,live=live8(),age=f?(Date.now()-fresh)/1000:0;
  const lost=mode==="usbLost"||live&&(['stale','usbStale'].includes(statusKey)||!!f&&(statusKey==='offline'||age>(mode==='firebase'?10:4)));
  const ok=!!f&&live&&good8()&&!lost&&age<=(mode==='firebase'?10:4)&&(mode!=='firebase'||(Number.isFinite(last?.updatedAt)&&Math.abs(Date.now()-last.updatedAt)<10000));
+ render9(f,live,lost);
  $('banner8').hidden=!lost;put8('banner8',lost?tr('lost8'):'');
  if(lost&&!alarm){speak8(tr('lost8'))}alarm=lost;
  $('hint8').hidden=!!f||live||viewer;
@@ -538,8 +541,8 @@ function update8(){
  if(state==='LANDED')put8('quick',tr('peak8')+' '+num8(f.peak,' m'));
  const phase=state==='LANDED'?3:state==='DESCENDING'?2:state==='ASCENDING'?1:0;
  $('explain').hidden=!judgeOn;
- if(judgeOn)put8('explain',tr(phase===3?'demoLand':phase===2?'demoDown':'demoUp'));
- if(voiceOn&&mode!=='simEnded'&&validReading()&&last!==spokenFrame&&
+ if(judgeOn)$('explain').hidden=true;
+ if(!judgeOn&&voiceOn&&mode!=='simEnded'&&validReading()&&last!==spokenFrame&&
     Date.now()>=nextReading&&!window.speechSynthesis?.speaking){
   readValues(!spokenFrame);
  }
@@ -610,9 +613,10 @@ async function load8(index,file){
   files8[index]=parse8(text);review8();
  }catch{if(fileGen[index]===request)put8('importStatus',tr('invalid8'))}
 }
-function replay8(){
- if(!files8[0]||viewer)return;
- const frames=files8[0].frames,speed=parseFloat($('pace').value)||1;
+function replay8(saved){
+ const frames=Array.isArray(saved)?saved:files8[0]?.frames;
+ if(!frames?.length||viewer)return;
+ const speed=parseFloat($('pace').value)||1;
  const g=reset('replay');
  displayStatus('replay');navigate('overview');
  const started=Date.now();
@@ -633,7 +637,7 @@ function translate8(){
 }
 function init8(){
  document.documentElement.classList.toggle('viewer8',viewer);
- if(viewer){page='settings';nav();$('account').focus();$('hint8').hidden=false;put8('hint8',tr('viewer8'))}
+ if(viewer){$('archive9').hidden=true;page='settings';nav();$('account').focus();$('hint8').hidden=false;put8('hint8',tr('viewer8'))}
  $('exitViewer').onclick=()=>{$('disconnect').onclick();$('account').value='';navigate('settings')};
  $('menu8').onclick=()=>{
   const open=$('menu8').getAttribute('aria-expanded')!=='true';
@@ -645,6 +649,7 @@ function init8(){
  $('judge').onclick=()=>{
   if(viewer||['simulation','simEnded'].includes(mode))return;
   demoRequest=true;$('sim').onclick();demoRequest=false;
+  if(judgeOn)start9();
  };
  $('voice').onclick=()=>{
   voiceOn=!voiceOn;$('voice').setAttribute('aria-pressed',String(voiceOn));
@@ -654,11 +659,11 @@ function init8(){
   else speak8(alarm?tr('lost8'):tr('readEvery'));
  };
  $('openSummary').onclick=()=>navigate('review');
- $('reportBtn').onclick=()=>{if(summary)window.print()};
+ $('reportBtn').onclick=()=>{if(summary){review8();window.print()}};
  $('fileA').onchange=e=>load8(0,e.target.files[0]);
  $('fileB').onchange=e=>load8(1,e.target.files[0]);
  $('replayBtn').onclick=replay8;
- $('endReplay').onclick=()=>{if(mode==='replay'){$('disconnect').onclick();navigate('review')}};
+ $('endReplay').onclick=()=>{if(mode==='replay'){$('disconnect').onclick();navigate('logs')}};
  const url=new URL('index.html?view=live',location.href||'https://abhisatpute63.github.io/CanSat-Mission-Control/').href;
  $('shareURL').href=url;put8('shareURL',url);
  $('share').onclick=async()=>{try{await navigator.clipboard.writeText(url);feedback(tr('copied8'))}catch{$('shareURL').focus()}};
@@ -670,6 +675,242 @@ function init8(){
  }else ready('cacheNo');
  setInterval(()=>{if(live8())update8()},1000);
 }
+
+// CS-01 instruments and field archive
+const labels9={
+spec9:'Hardware · L × W × H|हार्डवेयर · लंबाई × चौड़ाई × ऊँचाई|हार्डवेअर · लांबी × रुंदी × उंची',
+tray9:'Power bay|पावर खंड|वीज कप्पा',
+free_heap:'Free heap|खाली मेमोरी|उपलब्ध मेमरी',uptime_s:'Uptime|चालू समय|चालू कालावधी',
+ inside9:'Exploded view|आंतरिक दृश्य|अंतर्गत दृश्य',screen9:'Full screen|पूर्ण स्क्रीन|पूर्ण स्क्रीन',
+ layout9:'Illustrative layout · Select a board to inspect it.|अनुमानित स्थान · बोर्ड चुनें।|प्रातिनिधिक मांडणी · बोर्ड निवडा.',
+ analysis9:'Sensor trends|सेंसर विश्लेषण|सेन्सर विश्लेषण',method9:'Local statistics · Changes over 5 min. Motion σ measures acceleration spread over 10 s. After 20 samples, kNN compares acceleration with its five closest recent readings. Values over 1 m/s² are flagged. Gaps can include skipped cloud updates.|स्थानीय गणना · 5 मिनट का बदलाव और 10 सेकंड का त्वरण विचलन। क्लाउड अपडेट छूट सकते हैं।|स्थानिक गणना · ५ मिनिटांतील बदल आणि १० सेकंदांतील त्वरण विचलन. क्लाउड अपडेट सुटू शकतात.',
+ gap9:'Packet gaps|छूटे पैकेट|सुटलेली पाकिटे',heap9:'Free memory|खाली मेमोरी|उपलब्ध मेमरी',up9:'Device uptime|चालू समय|चालू कालावधी',shake9:'Motion σ|गति σ|हालचाल σ',odd9:'Unusual motion|असामान्य गति|असामान्य हालचाल',
+ archive9:'Mission archive|मिशन संग्रह|मोहीम संग्रह',save9:'This browser saves incoming sessions automatically. Select one for statistics and reports. Replay replaces the current feed.|सत्र इस ब्राउज़र में अपने आप सहेजे जाते हैं। रिपोर्ट के लिए चुनें। रीप्ले से लाइव डेटा रुकता है।|या ब्राउझरमध्ये सत्रे आपोआप जतन होतात. अहवालासाठी सत्र निवडा. रिप्लेमुळे थेट डेटा थांबतो.',
+ load9:'Load Firebase history|Firebase इतिहास खोलें|Firebase इतिहास उघडा',cloud9:'Cloud history requires a reader sign-in, updated firmware and database rules.|क्लाउड इतिहास के लिए रीडर लॉगिन, नया फ़र्मवेयर और नियम चाहिए।|क्लाउड इतिहासासाठी रीडर लॉगिन, नवीन फर्मवेअर आणि नियम आवश्यक आहेत.',
+ delete9:'Delete local copy|स्थानीय प्रति हटाएँ|स्थानिक प्रत हटवा',fail9:'Local storage unavailable or full|स्थानीय संग्रह उपलब्ध नहीं या भरा है|स्थानिक साठा उपलब्ध नाही किंवा भरला आहे',
+ none9:'No saved readings|कोई रीडिंग नहीं|नोंदी नाहीत',knn9:'Motion anomaly · kNN|गति विसंगति · kNN|हालचालीतील तफावत · kNN',mean9:'Average|औसत|सरासरी',
+ brief9:'Project guide|परियोजना विवरण|प्रकल्प माहिती',problem9:'Problem|समस्या|समस्या',problemBody9:'How can students see what a moving instrument measures?|चलते उपकरण की रीडिंग कैसे देखें?|हलत्या उपकरणाची मोजमापे कशी पाहावीत?',
+ goal9:'Objective|उद्देश्य|उद्दिष्ट',goalBody9:'Connect physical movement and changes in air pressure to graphs and a 3D model.|गति और वायुदाब को ग्राफ और मॉडल से जोड़ना।|हालचाल व हवेचा दाब आलेख आणि मॉडेलशी जोडणे.',
+ how9:'Working principle|कार्यप्रणाली|कार्यपद्धती',howBody9:'The ESP32 combines acceleration and rotation to estimate tilt. Pressure at startup sets the height reference. Yaw can drift.|ESP32 त्वरण और घूर्णन से झुकाव मापता है। शुरुआती दबाव ऊँचाई का आधार है। यॉ बदल सकता है।|ESP32 त्वरण व फिरण्यावरून कल ठरवतो. सुरुवातीचा दाब उंचीचा आधार आहे. यॉ बदलू शकतो.',
+ use9:'Applications|उपयोग|उपयोग',useBody9:'Classroom experiments, indoor and outdoor comparisons, and orientation tests.|कक्षा प्रयोग, अंदर और बाहर तुलना, दिशा परीक्षण।|वर्गातील प्रयोग, आतील व बाहेरील तुलना आणि दिशा चाचणी.',
+ cost9:'Build cost|लागत|खर्च',costBody9:'Published prototype ≈ ₹1,700. Current build total unverified.|प्रकाशित मॉडल ≈ ₹1,700। वर्तमान लागत अपुष्ट है।|प्रकाशित नमुना ≈ ₹1,700. सध्याचा खर्च अपुष्ट आहे.',
+ future9:'Next experiments|अगले प्रयोग|पुढील प्रयोग',futureBody9:'Measure drift against a reference instrument and compare enclosure ventilation.|मानक उपकरण से तुलना और केस के वायु प्रवाह का परीक्षण।|प्रमाणित उपकरणाशी तुलना आणि आवरणातील वायुवीजनाची चाचणी.',
+ circuit9:'Wiring · 3.3 V modules|वायरिंग · 3.3 V मॉड्यूल|जोडणी · 3.3 V मॉड्यूल',timeline9:'Project milestones|मुख्य चरण|प्रकल्पाचे टप्पे',dates9:'December 2026 · Sensor calibration → Cloud telemetry → USB dashboard → Documentation|दिसंबर 2026 · कैलिब्रेशन → क्लाउड → USB → दस्तावेज़|डिसेंबर २०२६ · अंशांकन → क्लाउड → USB → दस्तऐवज',
+ intro9:'MiniSat is a classroom satellite model. This demonstration uses simulated readings.|मिनीसैट एक शैक्षिक उपग्रह मॉडल है। ये कृत्रिम रीडिंग हैं।|मिनीसॅट हे शैक्षणिक उपग्रह मॉडेल आहे. ही प्रात्यक्षिकासाठीची कृत्रिम मोजमापे आहेत.',
+ air9:'The pressure graph shows how air pressure changes during the experiment.|ग्राफ में वायुदाब का बदलाव देखें।|आलेखात हवेच्या दाबातील बदल पाहा.',
+ move9:'The gyroscope measures rotation. The accelerometer senses acceleration.|जाइरोस्कोप घूर्णन और एक्सेलेरोमीटर त्वरण मापता है।|जायरोस्कोप फिरण्याचा वेग आणि अ‍ॅक्सेलरोमीटर त्वरण मोजतो.',
+ team9:'Abhijeet Krishnat Satpute leads MiniSat with Durvesh Santosh Chavan and Amit Mohan Ganthade.|अभिजीत कृष्णात सातपुते, दुर्वेश संतोष चव्हाण और अमित मोहन गंथाडे की टीम।|अभिजीत कृष्णात सातपुते यांच्या नेतृत्वाखाली दुर्वेश संतोष चव्हाण आणि अमित मोहन गंथाडे.',
+ study9:'In the published experiment, relative humidity fell from 54 to 46 percent.|प्रकाशित प्रयोग में आर्द्रता 54 से 46 प्रतिशत हुई।|प्रकाशित प्रयोगात आर्द्रता ५४ वरून ४६ टक्के झाली.',
+ scan9:'Scan for the live viewer. A Firebase reader account is required.|लाइव डेटा के लिए स्कैन करें। रीडर खाता चाहिए।|थेट डेटासाठी स्कॅन करा. रीडर खाते आवश्यक आहे.',
+ mute9:'Mute|आवाज़ बंद|आवाज बंद',unmute9:'Narrate|आवाज़ चालू|आवाज सुरू'
+};
+for(const [k,v] of Object.entries(labels9))dict[k]=v.split('|');
+const chips9=['ESP32','BMP280','MPU6500','DHT11'],status9=['wifi_connected','bmp_status','mpu_status','dht_status'];
+let selected9=1,open9=false,token9=null,active9=null,step9=-1,mute9=false,tourFull9=false;
+const boards9=document.createElement('div');
+boards9.id='boards9';
+boards9.innerHTML='<div class="lid9">MINISAT</div><div class="tray9"><span data-t="tray9"></span></div><div class="deck9"><svg viewBox="0 0 100 100"><path stroke="#f9b755" d="M40 40H55V16H77M55 40V82H78"/><path stroke="#4de1ff" d="M40 44H60V20H76M60 44V50H78"/><path stroke="#ff5470" d="M40 62H50V87H76"/></svg>'+chips9.map((c,i)=>'<span data-part="'+i+'">'+c+'</span>').join('')+'</div>';
+$('cube').append(boards9);
+function pick9(i){
+ selected9=i;
+ chips9.forEach((_,j)=>$('pick'+j).setAttribute('aria-pressed',String(i===j)));
+ update8();
+}
+boards9.onclick=e=>{if(e.target.dataset.part)pick9(+e.target.dataset.part)};
+chips9.forEach((_,i)=>$('pick'+i).onclick=()=>pick9(i));
+$('open9').onclick=()=>{
+ open9=!open9;$('parts9').hidden=!open9;
+ $('cube').classList.toggle('split9',open9);
+ $('open9').setAttribute('aria-pressed',String(open9));
+ if(open9)pick9(selected9);
+};
+$('full9').onclick=async()=>{
+ const panel=$('twin9');
+ if(document.fullscreenElement===panel)return document.exitFullscreen();
+ try{await panel.requestFullscreen()}catch{panel.classList.toggle('enlarged9')}
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('twin9').classList.remove('enlarged9')});
+function render9(f,live,lost){
+ const r=last||{},span=f?f.packet-f.first+1:0;
+ $('health9').innerHTML=paired(tr('gap9'),live&&span>0?Math.max(0,span-f.n)+' · '+Math.max(0,100*(1-f.n/span)).toFixed(1)+'%':'—')+
+ paired(tr('up9'),num8(r.uptime_s,' s'))+paired(tr('heap9'),num8(r.free_heap/1024,' KiB'));
+ const valid=(k,v)=>Number.isFinite(v)&&r[k]!==false;
+ const fields=[[['packet',''],['free_heap',' B']],[['temperature',' °C'],['pressure',' hPa']],[['roll','°'],['pitch','°'],['yaw','°']],[['humidity',' %'],['dht_temperature',' °C']]];
+ chips9.forEach((c,i)=>{
+  const bad=i&&r[status9[i]]===false;
+  const good=i?r[status9[i]]===true:Number.isFinite(r.packet);
+  const color=lost?'var(--muted)':bad?'var(--bad)':good?'var(--ok8)':'var(--muted)';
+  $('pick'+i).style.borderColor=color;
+  $('pick'+i).textContent=(lost?'— ':bad?'✕ ':good?'✓ ':'')+c;
+  boards9.style.setProperty('--chip'+i,color);
+ });
+ if(open9)put8('reading9',chips9[selected9]+' · '+(lost?tr('lost8'):fields[selected9].map(([k,u])=>tr(k)+' '+num8(valid(selected9?status9[selected9]:'',r[k])?r[k]:null,u)).join(' · ')));
+ const t=r.mission_time,base=history.find(a=>Math.abs(t-a.mission_time-300)<=2);
+ const series=history.filter(a=>t-a.mission_time<=10&&a.mpu_status!==false).map(a=>a.total_acceleration).filter(Number.isFinite);
+ const avg=series.reduce((a,b)=>a+b,0)/series.length;
+ const sigma=series.length>=4?Math.sqrt(series.reduce((a,b)=>a+(b-avg)**2,0)/series.length):NaN;
+ const delta=(k,u,s)=>paired('Δ '+tr(k),num8(base&&base[s]!==false&&valid(s,r[k])&&Number.isFinite(base[k])?r[k]-base[k]:null,u));
+ $('trend9').innerHTML=lost?tr('lost8'):delta('humidity',' pp','dht_status')+delta('temperature',' °C','bmp_status')+delta('pressure',' hPa','bmp_status')+paired(tr('shake9'),num8(sigma,' m/s²')+(sigma>1?' · '+tr('odd9'):''));
+ if(!lost&&r.mpu_status!==false&&Number.isFinite(r.total_acceleration)){
+   // One-dimensional k-nearest-neighbor detector against recent prior samples.
+   const sample=history.slice(-61,-1).filter(a=>a.mpu_status!==false&&t-a.mission_time<=90&&Number.isFinite(a.total_acceleration));
+   if(sample.length>=20){
+     const nearest=sample.map(a=>Math.abs(r.total_acceleration-a.total_acceleration)).sort((a,b)=>a-b);
+     const score=nearest.slice(0,5).reduce((a,b)=>a+b,0)/5;
+     $('trend9').innerHTML+=paired(tr('knn9'),num8(score,' m/s²')+(score>1?' · '+tr('odd9'):''));
+   }
+ }
+ if(judgeOn&&mode==='simulation'&&f)tour9(t);
+}
+const steps9=[['overview','intro9'],['atmosphere','air9'],['motion','move9'],['about','team9'],['documentation','study9'],['overview','scan9']];
+function tour9(t){
+ const n=Math.min(5,Math.floor(t*6/profile.duration));
+ if(step9===n)return;
+ step9=n;
+ const [tab,key]=steps9[n];
+ navigate(tab);window.scrollTo(0,0);
+ put8('story9',tr(key));
+ if(!mute9)speak8(tr(key),true);
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(tourFull9&&!document.fullscreenElement&&judgeOn)finishSimulation('simEnded');
+});
+function start9(){
+ $('tour9').hidden=false;put8('quiet9',tr('mute9'));
+ if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+ tourFull9=true;document.documentElement.requestFullscreen().catch(()=>{tourFull9=false});
+ }
+}
+function end9(){
+ $('tour9').hidden=true;step9=-1;mute9=false;
+ if(tourFull9&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
+ tourFull9=false;
+}
+$('quiet9').onclick=()=>{mute9=!mute9;put8('quiet9',tr(mute9?'unmute9':'mute9'));if(mute9)window.speechSynthesis?.cancel();else speak8($('story9').textContent,true)};
+$('exit9').onclick=()=>{if(judgeOn)finishSimulation('simEnded')};
+// Incremental local backups. Store numeric telemetry and sensor flags only.
+const measures9={temperature:'°C',dht_temperature:'°C',humidity:'%',pressure:'hPa',altitude:'m',vertical_velocity:'m/s',total_acceleration:'m/s²',roll:'°',pitch:'°',yaw:'°',accel_x:'m/s²',accel_y:'m/s²',accel_z:'m/s²',gyro_x:'°/s',gyro_y:'°/s',gyro_z:'°/s',wifi_rssi:'dBm',uptime_s:'s',free_heap:'B'};
+const numeric9=['packet','mission_time','updatedAt','max_altitude','max_acceleration','raw_altitude',...Object.keys(measures9)];
+function clean9(r){
+ const out={};
+ for(const k of numeric9)if(Number.isFinite(r[k]))out[k]=r[k];
+ for(const k of status9)if(typeof r[k]==='boolean')out[k]=r[k];
+ if(['READY','ASCENDING','DESCENDING','LANDED','STATIONARY','SENSOR ERROR'].includes(r.flight_state))out.flight_state=r.flight_state;
+ return out;
+}
+let db9,remote9=[],records9=[],shown9=[],choice9='',request9=0;
+const msg9=k=>put8('msg9',tr(k));
+function dbOpen9(){
+ return db9??=new Promise((resolve,reject)=>{
+ const req=indexedDB.open('minisat-archive',1);
+ req.onupgradeneeded=()=>{req.result.createObjectStore('runs',{keyPath:'id'});req.result.createObjectStore('frames',{keyPath:['id','seq']})};
+ req.onerror=()=>reject(req.error);req.onsuccess=()=>resolve(req.result);
+ });
+}
+function save9(r){
+ if(viewer||(!live8()&&mode!=='simulation')||!Number.isFinite(r.mission_time)||!Number.isFinite(r.packet))return;
+ if(mode==='firebase'&&(!Number.isFinite(r.updatedAt)||Math.abs(Date.now()-r.updatedAt)>10000))return;
+ if(!active9||r.mission_time<active9.time||r.packet<active9.packet){
+ const now=Date.now();active9={started:now,id:now+'-'+Math.random().toString(36).slice(2),source:mode,count:0};
+ }
+ const meta={...Object.assign(active9,{time:r.mission_time,packet:r.packet,count:active9.count+1})};
+ const data=clean9(r);
+ dbOpen9().then(db=>{
+ const tx=db.transaction(['runs','frames'],'readwrite');
+ tx.objectStore('runs').put(meta);tx.objectStore('frames').put({id:meta.id,seq:meta.count,data});
+ tx.onabort=()=>msg9('fail9');
+ tx.oncomplete=()=>{if(page==='logs'&&(meta.count===1||meta.count%5===0))list9()};
+ }).catch(()=>msg9('fail9'));
+}
+const query9=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+const range9=id=>IDBKeyRange.bound([id,0],[id,Number.MAX_SAFE_INTEGER]);
+async function list9(){
+ if(viewer){$('archive9').hidden=true;return}
+ let local=[];
+ try{const db=await dbOpen9();local=await query9(db.transaction('runs').objectStore('runs').getAll())}catch{msg9('fail9')}
+ records9=[...local,...remote9].sort((a,b)=>b.started-a.started);
+ const menu=$('sessions9'),prev=menu.value;
+ menu.replaceChildren(document.createDocumentFragment());
+ for(const r of records9){
+ const opt=document.createElement('option');opt.value=r.id;opt.textContent=new Date(r.started).toLocaleString()+' · '+r.source;
+ menu.append(opt);
+ }
+ if(records9.some(x=>x.id===prev))menu.value=prev;
+ if(!records9.length){const opt=document.createElement('option');opt.textContent=tr('none9');opt.value='';menu.append(opt)}
+ if(menu.value!==choice9||menu.value===active9?.id||!menu.value)select9();else controls9();
+}
+async function getCloud9(suffix){
+ const auth=token9;
+ if(!auth)throw Error();
+ const res=await fetch(firebaseConfig.databaseURL+'/cansat/history'+suffix+'.json?auth='+encodeURIComponent(auth)+(suffix?'':'&shallow=true'),{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!res.ok)throw Error();
+ const data=await res.json();
+ if(auth!==token9)throw Error();
+ return data||{};
+}
+$('load9').onclick=async()=>{
+ try{
+ msg9('waiting');
+ remote9=Object.keys(await getCloud9('')).filter(k=>/^\d{10}-[a-f0-9]+$/.test(k)).map(id=>({id,source:'Firebase · 15 s',started:+id.slice(0,10)*1000,remote:true}));
+ msg9(remote9.length?'':'none9');await list9();
+ if(remote9.length){$('sessions9').value=remote9[0].id;select9()}
+ }catch{msg9('cloud9')}
+};
+function controls9(){
+ for(const id of ['excel9','pdf9','play9'])$(id).disabled=!shown9.length;
+ $('delete9').disabled=!choice9||choice9===active9?.id||!records9.some(r=>r.id===choice9&&!r.remote);
+}
+async function select9(){
+ const seq=++request9;
+ choice9=$('sessions9').value;shown9=[];controls9();put8('stats9','');
+ const entry=records9.find(r=>r.id===choice9);
+ if(!entry)return;
+ try{
+ const rows=entry.remote?Object.values(await getCloud9('/'+entry.id)):(await query9((await dbOpen9()).transaction('frames').objectStore('frames').getAll(range9(entry.id)))).map(x=>x.data);
+ if(seq!==request9)return;
+ shown9=rows.filter(r=>Number.isFinite(r?.packet)&&Number.isFinite(r.mission_time)).map(clean9).sort((a,b)=>a.mission_time-b.mission_time);
+ controls9();if(!shown9.length)return msg9('none9');
+ $('stats9').innerHTML=table9();
+ }catch{if(seq===request9)msg9(entry.remote?'cloud9':'fail9')}
+}
+$('sessions9').onchange=select9;
+$('delete9').onclick=async()=>{
+ const id=choice9;
+ if($('delete9').disabled||!confirm(tr('delete9')+'?'))return;
+ try{
+ const tx=(await dbOpen9()).transaction(['runs','frames'],'readwrite');
+ tx.objectStore('runs').delete(id);tx.objectStore('frames').delete(range9(id));
+ tx.oncomplete=()=>list9();tx.onabort=()=>msg9('fail9');
+ }catch{msg9('fail9')}
+};
+$('play9').onclick=()=>{if(shown9.length){replay8(shown9)}};
+function stats9(){
+ const rows=[['MiniSat · '+shown9.length,'Min',tr('mean9'),'Max']];
+ for(const [k,u] of Object.entries(measures9)){
+ let min=Infinity,max=-Infinity,sum=0,n=0;
+ for(const r of shown9)if(Number.isFinite(r[k])){min=Math.min(min,r[k]);max=Math.max(max,r[k]);sum+=r[k];n++}
+ if(n)rows.push([tr(k)+' ('+u+')',...[min,sum/n,max].map(x=>+x.toFixed(2))]);
+ }
+ return rows;
+}
+function table9(){
+ return '<table>'+stats9().map((row,i)=>'<tr>'+row.map(x=>i?'<td>'+x+'</td>':'<th>'+x+'</th>').join('')+'</tr>').join('')+'</table>';
+}
+$('pdf9').onclick=()=>{
+ $('paper').innerHTML='<h1>MiniSat · CS-01</h1><p></p>'+table9();
+ $('paper').querySelector('p').textContent=$('sessions9').selectedOptions[0].textContent;
+ window.print();
+};
+$('excel9').onclick=()=>{
+ const xml=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const sheet=(name,rows)=>'<Worksheet ss:Name="'+name+'"><Table><Column ss:Width="180"/>'+rows.map(row=>'<Row>'+row.map(v=>'<Cell><Data ss:Type="'+(typeof v==='number'?'Number':'String')+'">'+xml(v??'')+'</Data></Cell>').join('')+'</Row>').join('')+'</Table></Worksheet>';
+ const fields=[...numeric9,...status9,'flight_state'];
+ let doc='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">'+sheet('Summary',[[$('sessions9').selectedOptions[0].textContent],...stats9()]);
+ for(let i=0;i<shown9.length;i+=60000)doc+=sheet('Data'+(1+i/60000),[fields,...shown9.slice(i,i+60000).map(r=>fields.map(k=>r[k]))]);
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([doc+'</Workbook>'],{type:'application/vnd.ms-excel'}));link.download='MiniSat-'+choice9+'.xml';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+controls9();
 
 $('lang').onchange=()=>{window.speechSynthesis?.cancel();nextReading=0;spokenFrame=null;lang=['en','hi','mr'].indexOf($('lang').value);document.documentElement.lang=$('lang').value;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));build();nav();displayStatus(statusKey);notice(noticeKey);if(last)show(last);renderLogs();draw();translate8();};window.addEventListener('resize',draw);$('stop').disabled=true;build();nav();displayStatus('offline');
 
@@ -752,7 +993,7 @@ $('guides').onclick=()=>{
   stage.classList.toggle('noGuides',!guides);
 };
 stage.onpointerdown=e=>{
-  if(e.button!==0||pointer)return;
+  if(e.button!==0||pointer||e.target?.dataset?.part)return;
   stage.setPointerCapture(e.pointerId);
   pointer={id:e.pointerId,x:e.clientX,y:e.clientY,azimuth,elevation};
   stage.classList.add('grabbing');
@@ -841,6 +1082,7 @@ async function cloudPoll(g,session){
       },g);
       session={token:tokens.id_token,refresh:tokens.refresh_token,renew:Date.now()+3000000};
     }
+    if(g!==generation)return;token9=session.token;
     const r=await requestJSON(firebaseConfig.databaseURL+'/cansat/telemetry.json?auth='+encodeURIComponent(session.token),{},g);
     if(g!==generation)return;
     notice();

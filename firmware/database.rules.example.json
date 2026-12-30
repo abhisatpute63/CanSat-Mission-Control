@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "cansat": {
+      "history": {
+        ".read": "auth != null && auth.uid === 'READER_UID'",
+        "$session": {
+          "$sample": {
+            ".write": "auth != null && auth.uid === 'DEVICE_UID' && !data.exists() && newData.exists()",
+            ".validate": "newData.child('packet').isNumber() && newData.child('mission_time').isNumber() && newData.child('updatedAt').isNumber()"
+          }
+        }
+      }
+    }
+  }
+}

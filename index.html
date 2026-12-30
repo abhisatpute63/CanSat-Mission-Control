@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MiniSat | Mission Control V8.2.4</title>
-<link rel="stylesheet" href="style.css?v=824">
+<title>MiniSat | Mission Control V9.0.0</title>
+<link rel="stylesheet" href="style.css?v=900">
 <meta name="description" content="Follow MiniSat CS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis.">
 <meta name="theme-color" content="#05080F">
 <meta property="og:type" content="website"><meta property="og:title" content="MiniSat | Mission Control">
 <meta property="og:description" content="Follow MiniSat CS-01 in 3D with live ESP32 telemetry, guided flight simulation and post-flight analysis."><meta property="og:url" content="https://abhisatpute63.github.io/CanSat-Mission-Control/">
 <meta property="og:image" content="https://abhisatpute63.github.io/CanSat-Mission-Control/preview.jpg"><meta property="og:image:alt" content="MiniSat enclosure, battery and sensor layout">
-<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="flight.css?v=824"></head>
-<body>
+<meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="flight.css?v=900"><link rel="stylesheet" href="mission.css?v=900"></head>
+<body><div id="boot9" aria-hidden="true"><b>MINISAT</b> CS-01</div>
 <a class="skip" href="#main" data-t="skip">
 </a>
 <div id="feedback" role="status" aria-atomic="true"></div>
 <aside>
-<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>MINISAT <small>MISSION SYSTEM / 08.2.4</small>
+<div class="brand"><svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" stroke="currentColor" stroke-width="2" fill="none"/><ellipse cx="24" cy="24" rx="25" ry="7" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-36 24 24)"/><path d="M16 32L23 12 31 28 23 24Z" fill="currentColor"/><circle cx="37" cy="8" r="3" fill="#ffb866"/></svg>MINISAT <small>MISSION SYSTEM / 09.0.0</small>
 </div>
 <button id="menu8" aria-controls="nav" aria-expanded="false">☰</button><nav id="nav">
 </nav>
@@ -50,6 +50,7 @@
 <button id="exitViewer" data-t="readerExit" hidden></button><button id="judge" data-t="judge"></button><button id="voice" aria-pressed="false" data-t="voice"></button>
 <button id="endReplay" hidden data-t="endReplay"></button>
 <span id="offline8" hidden data-t="offline8"></span></div>
+<div id="tour9" hidden><img src="viewer.svg" alt="MiniSat QR"><span id="story9" aria-live="polite"></span><button id="quiet9"></button><button id="exit9" data-t="stop"></button></div>
 <section id="overview" class="page"><div id="explain" hidden></div>
 <div id="landed8" hidden><button id="openSummary" data-t="summary"></button><span id="quick"></span></div>
 
@@ -63,13 +64,14 @@
 <div id="alertbox" role="status">—</div>
 </article>
 </div>
-<section class="modelPanel" aria-labelledby="modelTitle">
+<section id="twin9" class="modelPanel" aria-labelledby="modelTitle">
   <h2 id="modelTitle"><span>CS-01</span> / <span data-t="orientation"></span></h2>
   <div class="modelStage" id="stage" role="group" tabindex="0" aria-labelledby="modelTitle" aria-describedby="orbitHelp">
     <div class="orbitDial"></div>
     <div class="scene"><div class="camera" id="camera" aria-hidden="true"><div class="cube" id="cube"></div></div></div>
   </div>
   <div class="viewBar">
+<button id="open9" aria-pressed="false" data-t="inside9"></button><button id="full9" data-t="screen9"></button>
     <span id="orbitHelp" data-t="orbitHelp"></span>
     <button id="far"><span aria-hidden="true">−</span><span class="zoomLabel" data-t="farther"></span></button>
     <output id="zoomValue">100%</output>
@@ -77,7 +79,8 @@
     <button id="guides" data-t="guides" aria-pressed="true"></button>
     <button id="homeCamera" data-t="homeView"></button>
   </div>
-  <span id="modelSource" hidden></span>
+  <div id="parts9" hidden><div class="tools9"><button id="pick0">ESP32</button><button id="pick1">BMP280</button><button id="pick2">MPU6500</button><button id="pick3">DHT11</button></div><output id="reading9"></output><small data-t="layout9"></small></div>
+<span id="modelSource" hidden></span>
 </section>
 <div class="rightStack">
 <article><h2 data-t="motion"></h2><div id="axes"></div></article>
@@ -85,9 +88,10 @@
 </div>
 </div>
 <div class="workgrid">
-<article><h2 data-t="quality"></h2><div id="qualityBox"></div></article>
+<article><h2 data-t="quality"></h2><div id="qualityBox"></div><div id="health9"></div></article>
 <article><h2 data-t="prelaunch"></h2><strong id="verdict">NO-GO</strong><div id="checks"></div><small data-t="scope8"></small></article>
 </div>
+<article class="analysis9"><h2 data-t="analysis9"></h2><div id="trend9"></div><small data-t="method9"></small></article>
 <div class="details" id="details"></div>
 <div class="instruments"><article class="attitude">
 <h2 data-t="horizon">
@@ -109,6 +113,9 @@
 </div>
 </section>
 <section id="logs" class="page" hidden>
+<article id="archive9"><h2 data-t="archive9"></h2>
+<p data-t="save9"></p><div class="tools9"><select id="sessions9" aria-label="Mission"></select><button id="load9" data-t="load9"></button><button id="play9" data-t="play"></button><button id="excel9">Excel</button><button id="pdf9">PDF</button><button id="delete9" data-t="delete9"></button></div>
+<p id="msg9" role="status"></p><div id="stats9"></div><small data-t="cloud9"></small> <a href="https://github.com/abhisatpute63/CanSat-Mission-Control/tree/main/firmware">ESP32 · Firebase</a></article>
 <article>
 <h2 id="logTitle" data-t="recording">
 </h2>
@@ -234,7 +241,11 @@
 <article class="systems8"><div><h2 data-t="currentBuild"></h2>
 <p data-t="aboutInfo"></p><div class="flow8"><b>BMP280 · DHT11 · MPU6500</b> → <b>ESP32</b> → <b>USB / Wi-Fi / Firebase</b> → <b>MiniSat</b></div>
 <p data-t="aboutPins"></p></div></article>
-<article><h2 data-t="field"></h2><p data-t="offlineInfo"></p><p id="cacheState" role="status"></p><button id="share" data-t="share"></button><p data-t="readerInfo"></p><a id="shareURL"></a></article>
+<article class="project9"><h2 data-t="brief9"></h2><div class="brief9"><div><strong data-t="problem9"></strong><p data-t="problemBody9"></p></div><div><strong data-t="goal9"></strong><p data-t="goalBody9"></p></div><div><strong data-t="how9"></strong><p data-t="howBody9"></p></div><div><strong data-t="use9"></strong><p data-t="useBody9"></p></div><div><strong data-t="cost9"></strong><p data-t="costBody9"></p></div><div><strong data-t="future9"></strong><p data-t="futureBody9"></p></div></div>
+<h3 data-t="spec9"></h3><div class="brief9"><p>ESP32 + shield<br><b>75 × 65 × 35 mm</b></p><p>BMP280<br><b>18 × 15 × 15 mm</b></p><p>MPU6500<br><b>25 × 20 × 15 mm</b></p><p>DHT11<br><b>35 × 18 × 20 mm</b></p></div>
+<h3 data-t="circuit9"></h3><div class="circuit9"><b>ESP32</b><div><p>3V3 / GND ─── VCC / GND · 3.3 V</p><p>GPIO 21 / 22 ─── SDA / SCL ┬ BMP280 · 0x76<br> └ MPU6500 · 0x68</p><p>GPIO 27 ─── DATA · DHT11</p></div></div>
+<h3 data-t="timeline9"></h3><p data-t="dates9"></p></article>
+<article><img class="qr9" src="viewer.svg" alt="MiniSat viewer QR"><h2 data-t="field"></h2><p data-t="offlineInfo"></p><p id="cacheState" role="status"></p><button id="share" data-t="share"></button><p data-t="readerInfo"></p><a id="shareURL"></a></article>
 </section>
 <section id="settings" class="page" hidden>
 <article>
@@ -291,7 +302,8 @@
 <span data-t="footer"></span>
 </footer>
 </main><div id="paper"></div>
-<script src="app.js?v=824">
+<script src="app.js?v=900">
 </script>
 </body>
 </html>
+
